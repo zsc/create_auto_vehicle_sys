@@ -18,67 +18,410 @@
 
 ### 6.1.1 有限状态机架构
 
-有限状态机（FSM）是最经典的行为决策方法，通过明确的状态转换逻辑实现决策。
+有限状态机（FSM）是最经典的行为决策方法，通过明确的状态转换逻辑实现决策。尽管深度学习方法不断涌现，FSM因其可解释性和确定性在量产系统中仍占主导地位。
 
 ```
-        [车道保持]
-           ↑ ↓
-    [准备换道] ←→ [执行换道]
-           ↓ ↑
-        [紧急制动]
+        [车道保持] ←─────────┐
+           ↑ ↓                │
+    [准备换道] ←→ [执行换道]   │
+           ↓ ↑                │
+        [紧急制动] ──────────→┘
+           ↓
+        [完全停止]
+```
+
+**分层FSM设计**：
+
+```
+顶层FSM（Mission Level）：
+├── 正常驾驶模式
+│   ├── 高速巡航
+│   ├── 城市跟车
+│   └── 路口通过
+├── 特殊场景模式
+│   ├── 施工区通过
+│   ├── 紧急车辆避让
+│   └── 恶劣天气模式
+└── 异常处理模式
+    ├── 最小风险机动（MRM）
+    └── 安全停车
+
+中层FSM（Behavior Level）：
+├── 纵向行为
+│   ├── 自由巡航
+│   ├── 跟车
+│   └── 停车
+└── 横向行为
+    ├── 车道保持
+    ├── 换道
+    └── 避障
 ```
 
 **优势**：
 - 逻辑清晰，易于理解和调试
-- 符合功能安全要求（ISO 26262）
+- 符合功能安全要求（ISO 26262 ASIL-D）
 - 状态转换条件可精确控制
+- 便于形式化验证和测试覆盖
 
 **劣势**：
-- 难以处理复杂场景的组合爆炸
+- 难以处理复杂场景的组合爆炸（状态数指数增长）
 - 状态转换边界可能导致振荡
 - 缺乏对不确定性的建模能力
+- 难以优雅处理部分可观测场景
 
 **工程实践要点**：
-1. 使用分层FSM降低复杂度，上层管理驾驶模式（高速巡航、城市驾驶、泊车），下层处理具体行为
-2. 引入迟滞机制避免频繁切换：例如换道决策需要目标车道优势维持Δt时间
-3. 状态转换条件参数化，支持在线调优
+
+1. **分层架构设计**：
+   - Mission层：5-10个状态，处理高层任务
+   - Behavior层：每个Mission状态包含10-20个子状态
+   - Motion层：具体执行动作，与规划器接口
+   
+2. **迟滞机制设计**：
+   ```
+   换道触发条件：
+   - 速度差 > 10 km/h 持续 3秒
+   - 目标车道评分优势 > 20% 持续 2秒
+   - 安全间距满足 TTC > 5秒
+   
+   换道取消条件（更严格的阈值）：
+   - 目标车道TTC < 3秒（vs 触发的5秒）
+   - 原车道突然畅通（速度差 < 5 km/h）
+   ```
+
+3. **状态转换条件参数化**：
+   ```yaml
+   lane_change_params:
+     trigger:
+       speed_diff_threshold: 10.0  # km/h
+       time_duration: 3.0           # seconds
+       safety_ttc: 5.0              # seconds
+     abort:
+       critical_ttc: 3.0            # seconds
+       lateral_progress: 0.5        # meters
+   ```
+
+4. **异常处理机制**：
+   - 每个状态定义超时时间
+   - 异常状态自动降级到安全状态
+   - 保持状态历史用于故障诊断
+
+**状态一致性保证**：
+
+```
+状态转换矩阵验证：
+- 可达性检查：确保所有状态可达
+- 死锁检测：避免状态循环锁死
+- 优先级冲突：多条件触发时的仲裁
+```
 
 ### 6.1.2 基于规则的决策树
 
-决策树通过嵌套的if-then规则实现决策，常与FSM结合使用。
+决策树通过嵌套的if-then规则实现决策，常与FSM结合使用。现代系统通常采用可配置的规则引擎，支持在线更新和A/B测试。
 
-**设计原则**：
-- 安全规则优先级最高（最小安全距离、最大减速度限制）
-- 交通规则次之（信号灯、标志、道路标线）
-- 效率和舒适性规则最后考虑
+**分层决策架构**：
 
-**规则优先级示例**：
-1. 紧急避障 (TTC < 2s)
-2. 交通信号遵守
-3. 车道线约束
-4. 目标速度跟踪
-5. 舒适性优化
+```
+决策树层次结构：
+Level 1: 安全关键决策（Safety Critical）
+├── 碰撞检测 (TTC < 1.5s)
+│   ├── 紧急制动 (AEB)
+│   ├── 紧急转向 (如果可行)
+│   └── 组合避障 (制动+转向)
+├── 规则违反检测
+│   ├── 红灯闯入预防
+│   ├── 逆行检测
+│   └── 限速违反预防
+
+Level 2: 交通规则遵守（Traffic Rules）
+├── 信号灯决策
+│   ├── 绿灯通行策略
+│   ├── 黄灯决策（通过/停止）
+│   └── 红灯等待位置
+├── 标志牌响应
+│   ├── 停车标志 (完全停止3秒)
+│   ├── 让行标志 (减速观察)
+│   └── 限速调整
+
+Level 3: 驾驶策略（Driving Strategy）
+├── 车道选择
+│   ├── 最优车道评估
+│   ├── 换道时机决策
+│   └── 特殊车道处理（HOV、应急）
+├── 速度管理
+│   ├── 巡航速度设定
+│   ├── 跟车距离调整
+│   └── 弯道速度控制
+
+Level 4: 舒适性优化（Comfort）
+├── 加速度平滑
+├── 路径曲率优化
+└── 乘客偏好适应
+```
+
+**规则引擎实现**：
+
+```python
+class RuleEngine:
+    def __init__(self):
+        self.rules = PriorityQueue()
+        self.rule_history = deque(maxlen=100)
+        
+    def evaluate(self, context):
+        """规则评估主循环"""
+        decisions = []
+        
+        # 按优先级评估规则
+        for priority, rule in self.rules:
+            if rule.is_applicable(context):
+                decision = rule.evaluate(context)
+                
+                # 冲突检测
+                if not self.has_conflict(decision, decisions):
+                    decisions.append(decision)
+                    
+                    # 短路机制：安全规则触发后停止
+                    if priority < SAFETY_THRESHOLD:
+                        break
+                        
+        return self.arbitrate(decisions)
+```
+
+**规则优先级体系**：
+
+```
+优先级值  类别              示例规则                    覆盖权限
+------------------------------------------------------------------------
+0-99     紧急安全          TTC < 1.5s → 紧急制动       可覆盖所有
+100-199  法规遵守          红灯 → 停止                 可覆盖策略和舒适
+200-299  安全缓冲          车距 < 2s → 减速            可覆盖舒适
+300-399  驾驶策略          前车慢 → 考虑换道           可覆盖舒适
+400-499  效率优化          多车道 → 选择最快车道       无覆盖权
+500-599  舒适性            加速度 < 1.5 m/s²          无覆盖权
+```
+
+**动态规则调整**：
+
+1. **场景自适应**：
+   ```yaml
+   scenario_rules:
+     highway:
+       min_following_distance: 2.0s
+       max_acceleration: 2.5 m/s²
+       lane_change_aggressiveness: 0.7
+     
+     urban:
+       min_following_distance: 1.5s
+       max_acceleration: 2.0 m/s²
+       pedestrian_buffer: 3.0m
+     
+     parking:
+       max_speed: 10 km/h
+       min_obstacle_distance: 0.5m
+       precision_mode: true
+   ```
+
+2. **在线学习更新**：
+   - 基于驾驶员接管统计调整阈值
+   - A/B测试不同规则参数
+   - 根据区域特性微调（如不同城市的驾驶习惯）
+
+3. **规则冲突解决**：
+   ```
+   冲突仲裁策略：
+   1. 安全性 > 合法性 > 效率性 > 舒适性
+   2. 保守偏向：存在冲突时选择更保守的决策
+   3. 时序优先：紧急程度高的先执行
+   4. 上下文相关：根据场景调整权重
+   ```
 
 ### 6.1.3 基于学习的决策方法
 
-近年来，深度学习和强化学习在行为决策中得到广泛应用。
+近年来，深度学习和强化学习在行为决策中得到广泛应用。2024-2025年的趋势是将大模型能力与传统方法结合，实现更智能和适应性更强的决策。
 
 **逆强化学习（IRL）**：
-从人类驾驶数据中学习奖励函数，然后用于决策。Maximum Entropy IRL是主流方法：
+
+从人类驾驶数据中学习奖励函数，然后用于决策。
+
+1. **Maximum Entropy IRL**：
+   ```
+   R(s,a) = θᵀφ(s,a)
+   P(τ|θ) ∝ exp(Σₜ R(sₜ,aₜ))
+   ```
+   
+   特征设计示例：
+   ```python
+   features = {
+       'safety': [
+           distance_to_vehicles,
+           time_to_collision,
+           lane_deviation
+       ],
+       'efficiency': [
+           speed_difference,
+           acceleration_magnitude,
+           route_progress
+       ],
+       'comfort': [
+           lateral_acceleration,
+           jerk,
+           steering_rate
+       ],
+       'social': [
+           courtesy_score,  # 让行行为
+           assertiveness,   # 主动性
+           predictability   # 可预测性
+       ]
+   }
+   ```
+
+2. **Neural IRL**：
+   - 使用深度网络直接学习奖励函数
+   - 处理高维状态空间（图像输入）
+   - 端到端学习避免手工特征设计
+
+**模仿学习（IL）进展**：
+
+1. **行为克隆（BC）改进**：
+   ```python
+   class ImprovedBC:
+       def __init__(self):
+           self.policy = TransformerPolicy()
+           self.safety_filter = SafetyNet()
+           
+       def predict(self, state, history):
+           # 基础BC预测
+           action = self.policy(state, history)
+           
+           # DAgger: 在线收集纠正数据
+           if self.in_training:
+               expert_action = self.get_expert_correction()
+               self.buffer.add(state, expert_action)
+           
+           # 安全过滤
+           safe_action = self.safety_filter(action, state)
+           return safe_action
+   ```
+
+2. **GAIL（生成对抗模仿学习）**：
+   ```
+   min_π max_D V(π,D) = E_π[log(1-D(s,a))] + E_expert[log D(s,a)]
+   ```
+   - 判别器区分专家和学习策略
+   - 生成器（策略）欺骗判别器
+   - 不需要显式奖励函数
+
+3. **层次模仿学习**：
+   ```
+   High-level (意图): P(intent|scene)
+   Mid-level (行为): P(behavior|intent, scene)  
+   Low-level (轨迹): P(trajectory|behavior, scene)
+   ```
+
+**强化学习决策**：
+
+1. **Offline RL方法**：
+   ```python
+   class ConservativeQL:
+       """Conservative Q-Learning for offline training"""
+       def update(self, batch):
+           # 标准TD更新
+           q_target = r + γ * min(Q₁(s',a'), Q₂(s',a'))
+           
+           # CQL惩罚项：降低OOD动作的Q值
+           cql_loss = α * (Q(s,a_random) - Q(s,a_data))
+           
+           total_loss = td_loss + cql_loss
+   ```
+
+2. **Model-based RL**：
+   - 学习环境模型进行规划
+   - World Models想象未来场景
+   - MBPO：模型和无模型结合
+
+**混合决策架构**：
 
 ```
-R(s,a) = θᵀφ(s,a)
+输入场景 → [Perception]
+              ↓
+    ┌─────────┴─────────┐
+    ↓                   ↓
+[Neural Planner]   [Rule Checker]
+    ↓                   ↓
+[Candidate Actions] [Constraints]
+    ↓                   ↓
+    └─────────┬─────────┘
+              ↓
+       [Safety Filter]
+              ↓
+       [Final Decision]
 ```
 
-其中φ(s,a)是特征向量，θ是学习的权重。
+实现示例：
+```python
+class HybridDecisionMaker:
+    def __init__(self):
+        self.neural_policy = load_pretrained_model()
+        self.rule_engine = RuleEngine()
+        self.safety_monitor = SafetyMonitor()
+        
+    def decide(self, observation):
+        # 神经网络生成候选决策
+        candidates = self.neural_policy.generate_options(
+            observation, 
+            num_samples=5
+        )
+        
+        # 规则系统评分和过滤
+        scored_candidates = []
+        for action in candidates:
+            if self.rule_engine.is_valid(action, observation):
+                score = self.evaluate_action(action, observation)
+                scored_candidates.append((score, action))
+        
+        # 选择最优且安全的动作
+        best_action = max(scored_candidates, key=lambda x: x[0])[1]
+        
+        # 最终安全检查
+        safe_action = self.safety_monitor.verify(best_action)
+        
+        return safe_action
+```
 
-**模仿学习（IL）**：
-直接从专家演示学习策略π(a|s)。行为克隆（BC）是最简单的方法，但容易出现分布偏移问题。
+**Transformer在决策中的应用**：
 
-**混合方法**：
-- 使用神经网络提供决策建议，FSM进行安全验证
-- 学习的成本函数 + 基于优化的规划
-- Transformer预测多个未来行为选项，规则系统选择
+1. **Decision Transformer (DT)**：
+   ```
+   输入序列：[s₁, a₁, r₁, s₂, a₂, r₂, ..., sₜ]
+   输出：aₜ₊₁
+   
+   条件生成：以期望回报R为条件
+   ```
+
+2. **Scene Transformer**：
+   - 多智能体联合预测
+   - 注意力机制建模交互
+   - 因果masking保证时序性
+
+3. **Trajectory Transformer**：
+   ```python
+   class TrajectoryTransformer:
+       def forward(self, states, returns_to_go):
+           # 位置编码
+           pos_emb = self.positional_encoding(seq_len)
+           
+           # 状态和回报嵌入
+           state_emb = self.state_encoder(states)
+           rtg_emb = self.return_encoder(returns_to_go)
+           
+           # 交叉注意力
+           h = self.transformer(
+               torch.cat([state_emb, rtg_emb], dim=1)
+           )
+           
+           # 预测动作
+           actions = self.action_head(h)
+           return actions
+   ```
 
 ### 6.1.4 多智能体交互建模
 
