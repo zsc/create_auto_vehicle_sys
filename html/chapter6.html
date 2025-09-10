@@ -175,64 +175,414 @@
 <h2 id="61">6.1 行为决策层</h2>
 <p>行为决策层负责生成高层驾驶策略，如车道保持、换道、超车、让行等。这一层需要理解交通规则、处理多智能体交互，并在安全性、效率和舒适性之间做出权衡。</p>
 <h3 id="611">6.1.1 有限状态机架构</h3>
-<p>有限状态机（FSM）是最经典的行为决策方法，通过明确的状态转换逻辑实现决策。</p>
-<div class="codehilite"><pre><span></span><code>        [车道保持]
-           ↑ ↓
-    [准备换道] ←→ [执行换道]
-           ↓ ↑
-        [紧急制动]
+<p>有限状态机（FSM）是最经典的行为决策方法，通过明确的状态转换逻辑实现决策。尽管深度学习方法不断涌现，FSM因其可解释性和确定性在量产系统中仍占主导地位。</p>
+<div class="codehilite"><pre><span></span><code>        [车道保持] ←─────────┐
+           ↑ ↓                │
+    [准备换道] ←→ [执行换道]   │
+           ↓ ↑                │
+        [紧急制动] ──────────→┘
+           ↓
+        [完全停止]
+</code></pre></div>
+
+<p><strong>分层FSM设计</strong>：</p>
+<div class="codehilite"><pre><span></span><code>顶层FSM（Mission Level）：
+├── 正常驾驶模式
+│   ├── 高速巡航
+│   ├── 城市跟车
+│   └── 路口通过
+├── 特殊场景模式
+│   ├── 施工区通过
+│   ├── 紧急车辆避让
+│   └── 恶劣天气模式
+└── 异常处理模式
+    ├── 最小风险机动（MRM）
+    └── 安全停车
+
+中层FSM（Behavior Level）：
+├── 纵向行为
+│   ├── 自由巡航
+│   ├── 跟车
+│   └── 停车
+└── 横向行为
+    ├── 车道保持
+    ├── 换道
+    └── 避障
 </code></pre></div>
 
 <p><strong>优势</strong>：</p>
 <ul>
 <li>逻辑清晰，易于理解和调试</li>
-<li>符合功能安全要求（ISO 26262）</li>
+<li>符合功能安全要求（ISO 26262 ASIL-D）</li>
 <li>状态转换条件可精确控制</li>
+<li>便于形式化验证和测试覆盖</li>
 </ul>
 <p><strong>劣势</strong>：</p>
 <ul>
-<li>难以处理复杂场景的组合爆炸</li>
+<li>难以处理复杂场景的组合爆炸（状态数指数增长）</li>
 <li>状态转换边界可能导致振荡</li>
 <li>缺乏对不确定性的建模能力</li>
+<li>难以优雅处理部分可观测场景</li>
 </ul>
 <p><strong>工程实践要点</strong>：</p>
 <ol>
-<li>使用分层FSM降低复杂度，上层管理驾驶模式（高速巡航、城市驾驶、泊车），下层处理具体行为</li>
-<li>引入迟滞机制避免频繁切换：例如换道决策需要目标车道优势维持Δt时间</li>
-<li>状态转换条件参数化，支持在线调优</li>
+<li>
+<p><strong>分层架构设计</strong>：
+   - Mission层：5-10个状态，处理高层任务
+   - Behavior层：每个Mission状态包含10-20个子状态
+   - Motion层：具体执行动作，与规划器接口</p>
+</li>
+<li>
+<p><strong>迟滞机制设计</strong>：</p>
+</li>
 </ol>
-<h3 id="612">6.1.2 基于规则的决策树</h3>
-<p>决策树通过嵌套的if-then规则实现决策，常与FSM结合使用。</p>
-<p><strong>设计原则</strong>：</p>
-<ul>
-<li>安全规则优先级最高（最小安全距离、最大减速度限制）</li>
-<li>交通规则次之（信号灯、标志、道路标线）</li>
-<li>效率和舒适性规则最后考虑</li>
-</ul>
-<p><strong>规则优先级示例</strong>：</p>
-<ol>
-<li>紧急避障 (TTC &lt; 2s)</li>
-<li>交通信号遵守</li>
-<li>车道线约束</li>
-<li>目标速度跟踪</li>
-<li>舒适性优化</li>
-</ol>
-<h3 id="613">6.1.3 基于学习的决策方法</h3>
-<p>近年来，深度学习和强化学习在行为决策中得到广泛应用。</p>
-<p><strong>逆强化学习（IRL）</strong>：
-从人类驾驶数据中学习奖励函数，然后用于决策。Maximum Entropy IRL是主流方法：</p>
-<div class="codehilite"><pre><span></span><code>R(s,a) = θᵀφ(s,a)
+<div class="codehilite"><pre><span></span><code>换道触发条件：
+
+- 速度差 &gt; 10 km/h 持续 3秒
+- 目标车道评分优势 &gt; 20% 持续 2秒
+- 安全间距满足 TTC &gt; 5秒
+
+换道取消条件（更严格的阈值）：
+
+- 目标车道TTC &lt; 3秒（vs 触发的5秒）
+- 原车道突然畅通（速度差 &lt; 5 km/h）
 </code></pre></div>
 
-<p>其中φ(s,a)是特征向量，θ是学习的权重。</p>
-<p><strong>模仿学习（IL）</strong>：
-直接从专家演示学习策略π(a|s)。行为克隆（BC）是最简单的方法，但容易出现分布偏移问题。</p>
-<p><strong>混合方法</strong>：</p>
+<ol start="3">
+<li><strong>状态转换条件参数化</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="nt">lane_change_params</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">trigger</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">speed_diff_threshold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.0</span><span class="w">  </span><span class="c1"># km/h</span>
+<span class="w">    </span><span class="nt">time_duration</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3.0</span><span class="w">           </span><span class="c1"># seconds</span>
+<span class="w">    </span><span class="nt">safety_ttc</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5.0</span><span class="w">              </span><span class="c1"># seconds</span>
+<span class="w">  </span><span class="nt">abort</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">critical_ttc</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3.0</span><span class="w">            </span><span class="c1"># seconds</span>
+<span class="w">    </span><span class="nt">lateral_progress</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.5</span><span class="w">        </span><span class="c1"># meters</span>
+</code></pre></div>
+
+<ol start="4">
+<li><strong>异常处理机制</strong>：
+   - 每个状态定义超时时间
+   - 异常状态自动降级到安全状态
+   - 保持状态历史用于故障诊断</li>
+</ol>
+<p><strong>状态一致性保证</strong>：</p>
+<div class="codehilite"><pre><span></span><code>状态转换矩阵验证：
+
+- 可达性检查：确保所有状态可达
+- 死锁检测：避免状态循环锁死
+- 优先级冲突：多条件触发时的仲裁
+</code></pre></div>
+
+<h3 id="612">6.1.2 基于规则的决策树</h3>
+<p>决策树通过嵌套的if-then规则实现决策，常与FSM结合使用。现代系统通常采用可配置的规则引擎，支持在线更新和A/B测试。</p>
+<p><strong>分层决策架构</strong>：</p>
+<div class="codehilite"><pre><span></span><code>决策树层次结构：
+Level 1: 安全关键决策（Safety Critical）
+├── 碰撞检测 (TTC &lt; 1.5s)
+│   ├── 紧急制动 (AEB)
+│   ├── 紧急转向 (如果可行)
+│   └── 组合避障 (制动+转向)
+├── 规则违反检测
+│   ├── 红灯闯入预防
+│   ├── 逆行检测
+│   └── 限速违反预防
+
+Level 2: 交通规则遵守（Traffic Rules）
+├── 信号灯决策
+│   ├── 绿灯通行策略
+│   ├── 黄灯决策（通过/停止）
+│   └── 红灯等待位置
+├── 标志牌响应
+│   ├── 停车标志 (完全停止3秒)
+│   ├── 让行标志 (减速观察)
+│   └── 限速调整
+
+Level 3: 驾驶策略（Driving Strategy）
+├── 车道选择
+│   ├── 最优车道评估
+│   ├── 换道时机决策
+│   └── 特殊车道处理（HOV、应急）
+├── 速度管理
+│   ├── 巡航速度设定
+│   ├── 跟车距离调整
+│   └── 弯道速度控制
+
+Level 4: 舒适性优化（Comfort）
+├── 加速度平滑
+├── 路径曲率优化
+└── 乘客偏好适应
+</code></pre></div>
+
+<p><strong>规则引擎实现</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">RuleEngine</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">rules</span> <span class="o">=</span> <span class="n">PriorityQueue</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">rule_history</span> <span class="o">=</span> <span class="n">deque</span><span class="p">(</span><span class="n">maxlen</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">context</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;规则评估主循环&quot;&quot;&quot;</span>
+        <span class="n">decisions</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="c1"># 按优先级评估规则</span>
+        <span class="k">for</span> <span class="n">priority</span><span class="p">,</span> <span class="n">rule</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">rules</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">rule</span><span class="o">.</span><span class="n">is_applicable</span><span class="p">(</span><span class="n">context</span><span class="p">):</span>
+                <span class="n">decision</span> <span class="o">=</span> <span class="n">rule</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">context</span><span class="p">)</span>
+
+                <span class="c1"># 冲突检测</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_conflict</span><span class="p">(</span><span class="n">decision</span><span class="p">,</span> <span class="n">decisions</span><span class="p">):</span>
+                    <span class="n">decisions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">decision</span><span class="p">)</span>
+
+                    <span class="c1"># 短路机制：安全规则触发后停止</span>
+                    <span class="k">if</span> <span class="n">priority</span> <span class="o">&lt;</span> <span class="n">SAFETY_THRESHOLD</span><span class="p">:</span>
+                        <span class="k">break</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">arbitrate</span><span class="p">(</span><span class="n">decisions</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>规则优先级体系</strong>：</p>
+<div class="codehilite"><pre><span></span><code>优先级值  类别              示例规则                    覆盖权限
+------------------------------------------------------------------------
+0-99     紧急安全          TTC &lt; 1.5s → 紧急制动       可覆盖所有
+100-199  法规遵守          红灯 → 停止                 可覆盖策略和舒适
+200-299  安全缓冲          车距 &lt; 2s → 减速            可覆盖舒适
+300-399  驾驶策略          前车慢 → 考虑换道           可覆盖舒适
+400-499  效率优化          多车道 → 选择最快车道       无覆盖权
+500-599  舒适性            加速度 &lt; 1.5 m/s²          无覆盖权
+</code></pre></div>
+
+<p><strong>动态规则调整</strong>：</p>
+<ol>
+<li><strong>场景自适应</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="nt">scenario_rules</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">highway</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">min_following_distance</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2.0s</span>
+<span class="w">    </span><span class="nt">max_acceleration</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2.5 m/s²</span>
+<span class="w">    </span><span class="nt">lane_change_aggressiveness</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.7</span>
+
+<span class="w">  </span><span class="nt">urban</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">min_following_distance</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.5s</span>
+<span class="w">    </span><span class="nt">max_acceleration</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2.0 m/s²</span>
+<span class="w">    </span><span class="nt">pedestrian_buffer</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3.0m</span>
+
+<span class="w">  </span><span class="nt">parking</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">max_speed</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10 km/h</span>
+<span class="w">    </span><span class="nt">min_obstacle_distance</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.5m</span>
+<span class="w">    </span><span class="nt">precision_mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</code></pre></div>
+
+<ol start="2">
+<li>
+<p><strong>在线学习更新</strong>：
+   - 基于驾驶员接管统计调整阈值
+   - A/B测试不同规则参数
+   - 根据区域特性微调（如不同城市的驾驶习惯）</p>
+</li>
+<li>
+<p><strong>规则冲突解决</strong>：</p>
+</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>冲突仲裁策略：
+
+1. 安全性 &gt; 合法性 &gt; 效率性 &gt; 舒适性
+2. 保守偏向：存在冲突时选择更保守的决策
+3. 时序优先：紧急程度高的先执行
+4. 上下文相关：根据场景调整权重
+</code></pre></div>
+
+<h3 id="613">6.1.3 基于学习的决策方法</h3>
+<p>近年来，深度学习和强化学习在行为决策中得到广泛应用。2024-2025年的趋势是将大模型能力与传统方法结合，实现更智能和适应性更强的决策。</p>
+<p><strong>逆强化学习（IRL）</strong>：</p>
+<p>从人类驾驶数据中学习奖励函数，然后用于决策。</p>
+<ol>
+<li><strong>Maximum Entropy IRL</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>R(s,a) = θᵀφ(s,a)
+P(τ|θ) ∝ exp(Σₜ R(sₜ,aₜ))
+</code></pre></div>
+
+<p>特征设计示例：
+   <code>python
+   features = {
+       'safety': [
+           distance_to_vehicles,
+           time_to_collision,
+           lane_deviation
+       ],
+       'efficiency': [
+           speed_difference,
+           acceleration_magnitude,
+           route_progress
+       ],
+       'comfort': [
+           lateral_acceleration,
+           jerk,
+           steering_rate
+       ],
+       'social': [
+           courtesy_score,  # 让行行为
+           assertiveness,   # 主动性
+           predictability   # 可预测性
+       ]
+   }</code></p>
+<ol start="2">
+<li><strong>Neural IRL</strong>：
+   - 使用深度网络直接学习奖励函数
+   - 处理高维状态空间（图像输入）
+   - 端到端学习避免手工特征设计</li>
+</ol>
+<p><strong>模仿学习（IL）进展</strong>：</p>
+<ol>
+<li><strong>行为克隆（BC）改进</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">ImprovedBC</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">policy</span> <span class="o">=</span> <span class="n">TransformerPolicy</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">safety_filter</span> <span class="o">=</span> <span class="n">SafetyNet</span><span class="p">()</span>
+
+    <span class="k">def</span> <span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">history</span><span class="p">):</span>
+        <span class="c1"># 基础BC预测</span>
+        <span class="n">action</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">policy</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">history</span><span class="p">)</span>
+
+        <span class="c1"># DAgger: 在线收集纠正数据</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">in_training</span><span class="p">:</span>
+            <span class="n">expert_action</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_expert_correction</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">buffer</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">expert_action</span><span class="p">)</span>
+
+        <span class="c1"># 安全过滤</span>
+        <span class="n">safe_action</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">safety_filter</span><span class="p">(</span><span class="n">action</span><span class="p">,</span> <span class="n">state</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">safe_action</span>
+</code></pre></div>
+
+<ol start="2">
+<li><strong>GAIL（生成对抗模仿学习）</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>min_π max_D V(π,D) = E_π[log(1-D(s,a))] + E_expert[log D(s,a)]
+</code></pre></div>
+
 <ul>
-<li>使用神经网络提供决策建议，FSM进行安全验证</li>
-<li>学习的成本函数 + 基于优化的规划</li>
-<li>Transformer预测多个未来行为选项，规则系统选择</li>
+<li>判别器区分专家和学习策略</li>
+<li>生成器（策略）欺骗判别器</li>
+<li>不需要显式奖励函数</li>
 </ul>
+<ol start="3">
+<li><strong>层次模仿学习</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>High-level (意图): P(intent|scene)
+Mid-level (行为): P(behavior|intent, scene)  
+Low-level (轨迹): P(trajectory|behavior, scene)
+</code></pre></div>
+
+<p><strong>强化学习决策</strong>：</p>
+<ol>
+<li><strong>Offline RL方法</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">ConservativeQL</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Conservative Q-Learning for offline training&quot;&quot;&quot;</span>
+    <span class="k">def</span> <span class="nf">update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">batch</span><span class="p">):</span>
+        <span class="c1"># 标准TD更新</span>
+        <span class="n">q_target</span> <span class="o">=</span> <span class="n">r</span> <span class="o">+</span> <span class="n">γ</span> <span class="o">*</span> <span class="nb">min</span><span class="p">(</span><span class="n">Q</span><span class="err">₁</span><span class="p">(</span><span class="n">s</span><span class="s1">&#39;,a&#39;</span><span class="p">),</span> <span class="n">Q</span><span class="err">₂</span><span class="p">(</span><span class="n">s</span><span class="s1">&#39;,a&#39;</span><span class="p">))</span>
+
+        <span class="c1"># CQL惩罚项：降低OOD动作的Q值</span>
+        <span class="n">cql_loss</span> <span class="o">=</span> <span class="n">α</span> <span class="o">*</span> <span class="p">(</span><span class="n">Q</span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="n">a_random</span><span class="p">)</span> <span class="o">-</span> <span class="n">Q</span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="n">a_data</span><span class="p">))</span>
+
+        <span class="n">total_loss</span> <span class="o">=</span> <span class="n">td_loss</span> <span class="o">+</span> <span class="n">cql_loss</span>
+</code></pre></div>
+
+<ol start="2">
+<li><strong>Model-based RL</strong>：
+   - 学习环境模型进行规划
+   - World Models想象未来场景
+   - MBPO：模型和无模型结合</li>
+</ol>
+<p><strong>混合决策架构</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">输入场景</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="p">[</span><span class="n">Perception</span><span class="p">]</span>
+<span class="w">              </span><span class="err">↓</span>
+<span class="w">    </span><span class="err">┌─────────┴─────────┐</span>
+<span class="w">    </span><span class="err">↓</span><span class="w">                   </span><span class="err">↓</span>
+<span class="p">[</span><span class="n">Neural</span><span class="w"> </span><span class="n">Planner</span><span class="p">]</span><span class="w">   </span><span class="p">[</span><span class="n">Rule</span><span class="w"> </span><span class="n">Checker</span><span class="p">]</span>
+<span class="w">    </span><span class="err">↓</span><span class="w">                   </span><span class="err">↓</span>
+<span class="p">[</span><span class="n">Candidate</span><span class="w"> </span><span class="n">Actions</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="n">Constraints</span><span class="p">]</span>
+<span class="w">    </span><span class="err">↓</span><span class="w">                   </span><span class="err">↓</span>
+<span class="w">    </span><span class="err">└─────────┬─────────┘</span>
+<span class="w">              </span><span class="err">↓</span>
+<span class="w">       </span><span class="p">[</span><span class="n">Safety</span><span class="w"> </span><span class="n">Filter</span><span class="p">]</span>
+<span class="w">              </span><span class="err">↓</span>
+<span class="w">       </span><span class="p">[</span><span class="n">Final</span><span class="w"> </span><span class="n">Decision</span><span class="p">]</span>
+</code></pre></div>
+
+<p>实现示例：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">HybridDecisionMaker</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">neural_policy</span> <span class="o">=</span> <span class="n">load_pretrained_model</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">rule_engine</span> <span class="o">=</span> <span class="n">RuleEngine</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">safety_monitor</span> <span class="o">=</span> <span class="n">SafetyMonitor</span><span class="p">()</span>
+
+    <span class="k">def</span> <span class="nf">decide</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">observation</span><span class="p">):</span>
+        <span class="c1"># 神经网络生成候选决策</span>
+        <span class="n">candidates</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">neural_policy</span><span class="o">.</span><span class="n">generate_options</span><span class="p">(</span>
+            <span class="n">observation</span><span class="p">,</span> 
+            <span class="n">num_samples</span><span class="o">=</span><span class="mi">5</span>
+        <span class="p">)</span>
+
+        <span class="c1"># 规则系统评分和过滤</span>
+        <span class="n">scored_candidates</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">action</span> <span class="ow">in</span> <span class="n">candidates</span><span class="p">:</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">rule_engine</span><span class="o">.</span><span class="n">is_valid</span><span class="p">(</span><span class="n">action</span><span class="p">,</span> <span class="n">observation</span><span class="p">):</span>
+                <span class="n">score</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">evaluate_action</span><span class="p">(</span><span class="n">action</span><span class="p">,</span> <span class="n">observation</span><span class="p">)</span>
+                <span class="n">scored_candidates</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">score</span><span class="p">,</span> <span class="n">action</span><span class="p">))</span>
+
+        <span class="c1"># 选择最优且安全的动作</span>
+        <span class="n">best_action</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">scored_candidates</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">])[</span><span class="mi">1</span><span class="p">]</span>
+
+        <span class="c1"># 最终安全检查</span>
+        <span class="n">safe_action</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">safety_monitor</span><span class="o">.</span><span class="n">verify</span><span class="p">(</span><span class="n">best_action</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">safe_action</span>
+</code></pre></div>
+
+<p><strong>Transformer在决策中的应用</strong>：</p>
+<ol>
+<li><strong>Decision Transformer (DT)</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>输入序列：[s₁, a₁, r₁, s₂, a₂, r₂, ..., sₜ]
+输出：aₜ₊₁
+
+条件生成：以期望回报R为条件
+</code></pre></div>
+
+<ol start="2">
+<li>
+<p><strong>Scene Transformer</strong>：
+   - 多智能体联合预测
+   - 注意力机制建模交互
+   - 因果masking保证时序性</p>
+</li>
+<li>
+<p><strong>Trajectory Transformer</strong>：</p>
+</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">TrajectoryTransformer</span><span class="p">:</span>
+    <span class="k">def</span> <span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">states</span><span class="p">,</span> <span class="n">returns_to_go</span><span class="p">):</span>
+        <span class="c1"># 位置编码</span>
+        <span class="n">pos_emb</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">positional_encoding</span><span class="p">(</span><span class="n">seq_len</span><span class="p">)</span>
+
+        <span class="c1"># 状态和回报嵌入</span>
+        <span class="n">state_emb</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">state_encoder</span><span class="p">(</span><span class="n">states</span><span class="p">)</span>
+        <span class="n">rtg_emb</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">return_encoder</span><span class="p">(</span><span class="n">returns_to_go</span><span class="p">)</span>
+
+        <span class="c1"># 交叉注意力</span>
+        <span class="n">h</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">transformer</span><span class="p">(</span>
+            <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">([</span><span class="n">state_emb</span><span class="p">,</span> <span class="n">rtg_emb</span><span class="p">],</span> <span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="p">)</span>
+
+        <span class="c1"># 预测动作</span>
+        <span class="n">actions</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">action_head</span><span class="p">(</span><span class="n">h</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">actions</span>
+</code></pre></div>
+
 <h3 id="614">6.1.4 多智能体交互建模</h3>
 <p>自动驾驶需要预测和响应其他交通参与者的行为。</p>
 <p><strong>博弈论方法</strong>：</p>

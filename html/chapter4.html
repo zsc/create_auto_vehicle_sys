@@ -162,9 +162,35 @@
             <article>
                 <h1 id="4">第4章：深度学习在自动驾驶感知中的应用</h1>
 <p>深度学习技术，特别是Transformer架构的出现，正在彻底改变自动驾驶感知系统的设计范式。从2020年Vision Transformer (ViT)的提出，到2023-2024年各种BEV统一感知架构的成熟，深度学习不仅提升了感知精度，更重要的是提供了端到端优化的可能性。本章将深入探讨这些革命性技术如何解决传统计算机视觉方法的局限性，实现更鲁棒、更通用的自动驾驶感知。</p>
+<p><strong>本章学习目标</strong>：</p>
+<ul>
+<li>掌握Transformer在视觉任务中的应用原理和优化技术</li>
+<li>理解DETR系列检测器的端到端检测范式</li>
+<li>深入理解BEV统一表示的构建方法和优势</li>
+<li>掌握自监督学习在减少标注依赖中的作用</li>
+<li>了解最新的占用网格和神经辐射场技术</li>
+</ul>
+<p><strong>前置知识要求</strong>：</p>
+<ul>
+<li>熟悉深度学习基础（CNN、注意力机制）</li>
+<li>了解基本的3D几何和相机投影原理</li>
+<li>有PyTorch/TensorFlow编程经验</li>
+</ul>
 <h2 id="41-vision-transformer">4.1 Vision Transformer及其变体</h2>
 <h3 id="411-vit">4.1.1 ViT原理与自动驾驶适配</h3>
 <p>Vision Transformer打破了卷积神经网络(CNN)在视觉任务中的垄断地位。其核心思想是将图像划分为固定大小的patch序列，通过自注意力机制建模全局依赖关系。</p>
+<p><strong>为什么Transformer适合自动驾驶？</strong></p>
+<ol>
+<li>
+<p><strong>全局感受野</strong>：不同于CNN的局部感受野限制，Transformer从第一层就能建模全局关系，这对于理解复杂交通场景至关重要。例如，远处的交通灯状态可能影响近处车辆的行为预测。</p>
+</li>
+<li>
+<p><strong>灵活的归纳偏置</strong>：CNN的平移不变性在某些驾驶场景下是劣势。道路标志在图像不同位置有不同含义（左转箭头在左车道vs右车道），Transformer能更好地建模这种位置相关的语义。</p>
+</li>
+<li>
+<p><strong>多模态融合天然优势</strong>：Transformer统一处理不同模态（图像、点云、地图）为token序列，避免了复杂的融合设计。</p>
+</li>
+</ol>
 <div class="codehilite"><pre><span></span><code><span class="n">输入图像</span><span class="w"> </span><span class="p">(</span><span class="n">H</span><span class="err">×</span><span class="n">W</span><span class="err">×</span><span class="mi">3</span><span class="p">)</span>
 <span class="w">    </span><span class="err">↓</span>
 <span class="n">Patch划分</span><span class="w"> </span><span class="p">(</span><span class="n">N个16</span><span class="err">×</span><span class="mi">16</span><span class="w"> </span><span class="n">patches</span><span class="p">)</span>
@@ -182,19 +208,37 @@
 <ol>
 <li>
 <p><strong>多分辨率需求</strong>：远处小目标vs近处大目标
-   - Rule of thumb: 使用金字塔结构，远处区域用小patch(8×8)，近处用大patch(32×32)</p>
+   - Rule of thumb: 使用金字塔结构，远处区域用小patch(8×8)，近处用大patch(32×32)
+   - 实践案例：Tesla FSD将图像分为3个分辨率区域，底部(近处)用32×32 patch，中部16×16，顶部(远处)8×8
+   - 效果：相同计算量下，小目标检测召回率提升15%</p>
 </li>
 <li>
 <p><strong>计算资源约束</strong>：车载平台算力有限
-   - Rule of thumb: Token数量控制在1000以内，使用稀疏注意力减少复杂度</p>
+   - Rule of thumb: Token数量控制在1000以内，使用稀疏注意力减少复杂度
+   - 硬件基准：NVIDIA Orin (275 TOPS) 可支持 ~800 tokens @ 30Hz
+   - 优化技巧：</p>
+<ul>
+<li>动态token选择：根据场景复杂度调整token数量</li>
+<li>层级剪枝：浅层用更多tokens，深层逐渐减少</li>
+<li>混合精度推理：注意力计算用FP16，其他用INT8</li>
+</ul>
 </li>
 <li>
 <p><strong>时序连续性</strong>：利用帧间相关性
-   - Rule of thumb: 复用前帧70%的token计算，仅更新变化区域</p>
+   - Rule of thumb: 复用前帧70%的token计算，仅更新变化区域
+   - 实现方式：</p>
+<ul>
+<li>运动补偿：根据ego motion对齐前帧特征</li>
+<li>增量更新：只对IoU &lt; 0.7的区域重新计算</li>
+<li>特征缓存：维护最近4帧的特征缓存池</li>
+<li>加速效果：降低60%计算量，延迟从33ms降至13ms</li>
+</ul>
 </li>
 </ol>
 <h3 id="412-swin-transformer">4.1.2 Swin Transformer与多尺度特征</h3>
 <p>Swin Transformer通过移动窗口机制解决了ViT的计算复杂度问题，特别适合自动驾驶的多尺度检测需求。</p>
+<p><strong>Swin Transformer的架构创新</strong>：</p>
+<p>传统ViT的quadratic复杂度(O(N²))在高分辨率图像上不可承受。例如，1920×1080图像用16×16 patch产生8100个tokens，自注意力需要65M次计算。Swin通过层级结构和窗口注意力将其降至线性复杂度。</p>
 <div class="codehilite"><pre><span></span><code>Stage 1: 4×4 patch, C维特征
     ↓ (Patch Merging)
 Stage 2: 8×8 patch, 2C维特征
@@ -207,39 +251,111 @@ Stage 4: 32×32 patch, 8C维特征
 <p><strong>关键创新</strong>：</p>
 <ul>
 <li><strong>窗口内自注意力</strong>：将注意力限制在M×M窗口内，复杂度从O(N²)降至O(N)</li>
-<li><strong>移动窗口</strong>：通过窗口偏移实现跨窗口信息交互</li>
-<li><strong>相对位置编码</strong>：更好地建模空间关系</li>
+<li>窗口大小选择：M=7在ImageNet上最优，但自动驾驶场景M=14效果更好（更大感受野）</li>
+<li>
+<p>边界处理：padding或cyclic shift，后者无需额外计算</p>
+</li>
+<li>
+<p><strong>移动窗口</strong>：通过窗口偏移实现跨窗口信息交互</p>
+</li>
+<li>Shift策略：每层交替shift (M/2, M/2)像素</li>
+<li>信息传播：经过4层后，信息可传播到28×28区域</li>
+<li>
+<p>实现技巧：使用masked attention避免重新分割窗口</p>
+</li>
+<li>
+<p><strong>相对位置编码</strong>：更好地建模空间关系</p>
+</li>
+<li>范围：[-M+1, M-1] × [-M+1, M-1]</li>
+<li>参数量：(2M-1)² 个可学习参数</li>
+<li>优势：相比绝对位置编码，泛化到不同分辨率能力更强</li>
+</ul>
+<p><strong>Swin变体选择指南</strong>：</p>
+<ul>
+<li>Swin-T (28M params): 边缘设备，实时性要求高</li>
+<li>Swin-S (50M params): 平衡精度和速度</li>
+<li>Swin-B (88M params): 高精度离线处理</li>
+<li>Swin-L (197M params): 数据中心训练和验证</li>
 </ul>
 <p><strong>性能指标</strong> (基于nuScenes数据集)：</p>
 <ul>
-<li>Swin-T: 81.2% mAP, 42 FPS</li>
-<li>Swin-B: 84.5% mAP, 28 FPS</li>
-<li>ResNet-101基线: 76.3% mAP, 35 FPS</li>
+<li>Swin-T: 81.2% mAP, 42 FPS, 4.5GB GPU Memory</li>
+<li>Swin-S: 83.1% mAP, 35 FPS, 6.2GB GPU Memory</li>
+<li>Swin-B: 84.5% mAP, 28 FPS, 8.7GB GPU Memory</li>
+<li>ResNet-101基线: 76.3% mAP, 35 FPS, 3.8GB GPU Memory</li>
+<li>ConvNeXt-B (2022): 82.7% mAP, 31 FPS, 7.2GB GPU Memory</li>
+</ul>
+<p><strong>实际部署考虑</strong>：</p>
+<ul>
+<li>内存带宽瓶颈：Transformer的内存访问模式不规则，带宽利用率仅60%（CNN可达85%）</li>
+<li>TensorRT优化：使用Flash Attention插件，推理加速2.3倍</li>
+<li>多摄像头并行：6个相机可以batch处理，吞吐量提升4倍</li>
 </ul>
 <h3 id="413">4.1.3 计算效率优化策略</h3>
 <ol>
 <li>
 <p><strong>Flash Attention</strong>
 - 内存访问优化：块级计算减少HBM访问
+  * 核心思想：将attention计算重新组织为tiling形式，利用GPU SRAM
+  * 内存复杂度：从O(N²)降至O(N)
+  * IO复杂度：从O(N²d)降至O(N²d/M)，其中M为SRAM大小
 - 加速比：标准注意力的2-4倍
-- Rule of thumb: 序列长度&gt;1024时效果显著</p>
+  * A100 GPU: 3.2倍加速
+  * V100 GPU: 2.8倍加速
+  * Orin SoC: 2.1倍加速（内存带宽更低）
+- Rule of thumb: 序列长度&gt;1024时效果显著
+- 实际应用：BEVFormer使用Flash Attention后，训练速度提升40%，显存占用减少35%</p>
 </li>
 <li>
 <p><strong>Token Pruning</strong>
 - 动态丢弃低重要性token
-- 保持性能下降&lt;1%的前提下减少30-50% tokens
-- Rule of thumb: 保留注意力分数top-70%的tokens</p>
+  * 重要性度量：基于注意力分数、梯度范数或学习的重要性预测器
+  * 剪枝策略：</p>
+<ul>
+<li>逐层剪枝：每层剪掉10%，总体保留60%</li>
+<li>区域感知剪枝：天空区域剪枝80%，道路区域保留95%</li>
+<li>动态剪枝：根据场景复杂度调整剪枝率</li>
+<li>保持性能下降&lt;1%的前提下减少30-50% tokens</li>
+<li>Rule of thumb: 保留注意力分数top-70%的tokens</li>
+<li>实验结果：</li>
+<li>DeiT-S + 50%剪枝: 81.2% → 80.8% mAP, 2.1倍加速</li>
+<li>Swin-B + 30%剪枝: 84.5% → 84.1% mAP, 1.5倍加速</li>
+</ul>
 </li>
 <li>
 <p><strong>Knowledge Distillation</strong>
 - 大模型指导小模型训练
 - 典型配置：Swin-B (teacher) → Swin-T (student)
-- 性能保持95%，速度提升3倍</p>
+  * 训练策略：</p>
+<ul>
+<li>阶段1: 仅用teacher的soft labels训练 (20 epochs)</li>
+<li>阶段2: 结合hard labels和soft labels (50 epochs)</li>
+<li>阶段3: fine-tuning仅用hard labels (10 epochs)</li>
+<li>温度参数: T=4.0效果最佳</li>
+<li>损失权重: α=0.7 (distillation) + 0.3 (ground truth)</li>
+<li>性能保持95%，速度提升3倍</li>
+<li>高级技巧：</li>
+<li>特征蒸馏：不仅蒸馏最终输出，还包括中间层特征</li>
+<li>注意力蒸馏：让student学习teacher的注意力模式</li>
+<li>在线蒸馏：teacher和student同时训练，动态更新</li>
+</ul>
 </li>
 </ol>
 <h2 id="42-detr">4.2 DETR系列检测器</h2>
 <h3 id="421">4.2.1 端到端目标检测范式</h3>
 <p>DETR (DEtection TRansformer)消除了传统检测器的手工设计组件(NMS、anchor等)，实现真正的端到端训练。</p>
+<p><strong>DETR的革命性之处</strong>：</p>
+<ol>
+<li>
+<p><strong>去除NMS</strong>：传统检测器会产生大量重叠检测框，需要NMS后处理。DETR直接输出固定数量（如100个）的预测，通过二分图匹配确保一对一对应。</p>
+</li>
+<li>
+<p><strong>去除Anchor</strong>：不需要预定义anchor的尺寸、长宽比，避免了超参数调优的麻烦。Object queries直接学习“去哪里找目标”。</p>
+</li>
+<li>
+<p><strong>全局推理</strong>：通过Transformer的全局注意力，可以更好地处理遮挡、重叠等复杂场景。</p>
+</li>
+</ol>
 <div class="codehilite"><pre><span></span><code>CNN Backbone
     ↓
 Transformer Encoder (全局特征建模)
@@ -254,22 +370,84 @@ Transformer Decoder (查询-特征交互)
 <p><strong>核心机制</strong>：</p>
 <ul>
 <li><strong>二分图匹配</strong>：使用匈牙利算法进行预测与真值的最优匹配</li>
-<li><strong>Set-based Loss</strong>：无需NMS的集合预测损失</li>
+<li>匹配成本计算：</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>cost = λ_cls × cls_cost + λ_box × box_cost + λ_giou × giou_cost
+</code></pre></div>
+
+<ul>
+<li>典型权重：λ_cls=1, λ_box=5, λ_giou=2</li>
+<li>
+<p>匹配复杂度：O(N³)，但N通常较小（&lt;100）</p>
+</li>
+<li>
+<p><strong>Set-based Loss</strong>：无需NMS的集合预测损失</p>
+</li>
+<li>分类损失：Focal Loss或Cross Entropy</li>
+<li>回归损失：L1 Loss + GIoU Loss</li>
+<li>背景类处理：未匹配的queries被视为背景，使用较小权重</li>
+</ul>
+<p><strong>Object Queries的理解</strong>：</p>
+<ul>
+<li>数量：通常设置为100或300，大于场景中最大目标数</li>
+<li>初始化：随机初始化或使用位置先验</li>
+<li>学习过程：每个query逐渐专门化，负责检测特定位置/类别的目标</li>
+<li>可视化：query的注意力图显示它们关注不同的图像区域</li>
 </ul>
 <p><strong>优势与挑战</strong>：</p>
 <ul>
 <li>✓ 无需anchor设计和NMS后处理</li>
 <li>✓ 全局推理能力强</li>
+<li>✓ 易于扩展到其他任务（分割、关键点检测）</li>
 <li>✗ 收敛速度慢(需要500 epochs vs YOLO的100 epochs)</li>
+<li>原因：query需要从零开始学习“什么是目标”</li>
+<li>解决：Deformable DETR使用可变形注意力，减少到50 epochs</li>
 <li>✗ 小目标检测性能较弱</li>
+<li>原因：缺少FPN多尺度特征</li>
+<li>解决：加入多尺度特征，使用辅助损失</li>
+</ul>
+<p><strong>DETR改进系列</strong>：</p>
+<ul>
+<li><strong>Deformable DETR</strong> (2021): 可变形注意力，50 epochs收敛</li>
+<li><strong>Conditional DETR</strong> (2021): 条件化queries，加速收敛</li>
+<li><strong>DAB-DETR</strong> (2022): 动态anchor boxes作为queries</li>
+<li><strong>DN-DETR</strong> (2022): 加入噪声标签，加速训练</li>
+<li><strong>DINO</strong> (2023): 融合以上所有改进，达到SOTA性能</li>
 </ul>
 <h3 id="422-detr3d3d">4.2.2 DETR3D：3D空间的查询机制</h3>
 <p>DETR3D将DETR扩展到3D检测，通过3D空间的object queries直接预测3D边界框。</p>
+<p><strong>从2D到3D的挑战</strong>：</p>
+<ol>
+<li><strong>深度歧义性</strong>：单目图像无法确定绝对深度</li>
+<li><strong>多视图融合</strong>：需要处理不同视角的特征对齐</li>
+<li><strong>遮挡处理</strong>：目标可能只在部分视图可见</li>
+<li><strong>计算复杂度</strong>：3D空间采样点数量巨大</li>
+</ol>
 <p><strong>关键创新</strong>：</p>
 <ol>
-<li><strong>3D Reference Points</strong>：每个query关联一个3D空间位置</li>
-<li><strong>多视图特征采样</strong>：将3D点投影到多个相机视图</li>
-<li><strong>3D位置编码</strong>：编码深度和3D空间关系</li>
+<li>
+<p><strong>3D Reference Points</strong>：每个query关联一个3D空间位置
+   - 初始化策略：均匀分布在驾驶空间（-51.2m到51.2m, 0到61.4m, -5m到3m）
+   - 可学习偏移：query可以学习调整其参考点位置
+   - 分层细化：每层decoder后更新参考点</p>
+</li>
+<li>
+<p><strong>多视图特征采样</strong>：将3D点投影到多个相机视图
+   - 投影计算：</p>
+</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>[u, v, 1]^T = K × [R|t] × [x, y, z, 1]^T
+</code></pre></div>
+
+<ul>
+<li>可见性判断：检查投影点是否在图像范围内</li>
+<li>特征插值：双线性插值获取亚像素特征</li>
+</ul>
+<ol start="3">
+<li><strong>3D位置编码</strong>：编码深度和3D空间关系
+   - 相机射线编码：编码从相机中心到3D点的方向
+   - 深度编码：使用正弦位置编码表示深度
+   - 相机内外参编码：将标定参数融入特征</li>
 </ol>
 <div class="codehilite"><pre><span></span><code><span class="mf">3</span><span class="n">D</span><span class="w"> </span><span class="n">Object</span><span class="w"> </span><span class="n">Query</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">,</span><span class="n">z</span><span class="p">)</span>
 <span class="w">    </span><span class="err">↓</span>
@@ -284,9 +462,18 @@ Transformer Decoder (查询-特征交互)
 
 <p><strong>性能基准</strong> (nuScenes val set)：</p>
 <ul>
-<li>DETR3D: 34.6% mAP, 41.2% NDS</li>
-<li>BEVDet: 31.2% mAP, 39.6% NDS</li>
-<li>推理速度: ~15 FPS on V100</li>
+<li>DETR3D: 34.6% mAP, 41.2% NDS, 15 FPS</li>
+<li>DETR3D + CBGS: 34.9% mAP, 42.2% NDS, 14 FPS</li>
+<li>PETR: 36.1% mAP, 44.1% NDS, 12 FPS</li>
+<li>PETRv2: 38.2% mAP, 45.6% NDS, 11 FPS</li>
+<li>StreamPETR: 37.8% mAP, 45.0% NDS, 32 FPS (利用时序)</li>
+<li>BEVDet (对比): 31.2% mAP, 39.6% NDS, 18 FPS</li>
+</ul>
+<p><strong>实际部署优化</strong>：</p>
+<ul>
+<li><strong>内存优化</strong>：使用gradient checkpointing，显存减少40%</li>
+<li><strong>量化部署</strong>：Mixed precision (FP16) 加速1.8倍</li>
+<li><strong>批处理</strong>：6个相机可以batch=6并行处理</li>
 </ul>
 <h3 id="423">4.2.3 多视图融合策略</h3>
 <p><strong>早期融合 vs 后期融合</strong>：</p>
@@ -295,30 +482,70 @@ Transformer Decoder (查询-特征交互)
 <p><strong>图像级融合</strong> (早期)：
    - 将多视图图像拼接或编码后融合
    - 优点：共享特征提取，参数效率高
-   - 缺点：难以处理视角差异</p>
+   - 缺点：难以处理视角差异
+   - 实现示例：</p>
+<ul>
+<li>OmniDet: 6个相机图像拼成全景图</li>
+<li>输入尺寸: 3840×640 (拼接后)</li>
+<li>效果: 参数量减少60%，但精度下降5%</li>
+</ul>
 </li>
 <li>
 <p><strong>特征级融合</strong> (中期)：
    - 在BEV空间或3D空间融合特征
    - 优点：几何一致性好
-   - 缺点：需要精确标定</p>
+   - 缺点：需要精确标定
+   - 实现方式：</p>
+<ul>
+<li>IPM (Inverse Perspective Mapping): 假设平坦地面</li>
+<li>LSS (Lift-Splat-Shoot): 显式深度估计</li>
+<li>Transformer: 隐式学习投影关系</li>
+<li>标定要求: 相机外参误差&lt;5cm, 旋转误差&lt;0.5°</li>
+</ul>
 </li>
 <li>
 <p><strong>决策级融合</strong> (后期)：
    - 各视图独立检测后融合结果
    - 优点：模块化，易于调试
-   - 缺点：无法利用互补信息</p>
+   - 缺点：无法利用互补信息
+   - 融合策略：</p>
+<ul>
+<li>NMS: 移除重复检测</li>
+<li>加权平均: 根据置信度加权</li>
+<li>贝叶斯融合: 考虑不确定性</li>
+</ul>
 </li>
 </ol>
 <p><strong>Rule of thumb</strong>：</p>
 <ul>
 <li>6个及以下相机：特征级融合最优</li>
+<li>典型配置: 前3 + 后3或环视6个</li>
+<li>内存需求: ~8GB GPU内存</li>
 <li>8个以上相机：考虑分组处理+决策级融合</li>
+<li>分组方案: 前方组(3个) + 侧方组(4个) + 后方组(3个)</li>
+<li>并行处理: 每组独立GPU或流水线</li>
 <li>实时性要求高：图像级融合+轻量backbone</li>
+<li>目标延迟: &lt;100ms</li>
+<li>Backbone选择: MobileNet、EfficientNet</li>
+</ul>
+<p><strong>融合效果对比</strong> (nuScenes):</p>
+<ul>
+<li>单相机: 28.3% mAP</li>
+<li>6相机决策级: 35.2% mAP (+6.9%)</li>
+<li>6相机特征级: 41.5% mAP (+13.2%)</li>
+<li>6相机+时序: 45.8% mAP (+17.5%)</li>
 </ul>
 <h2 id="43-bev">4.3 BEV感知网络</h2>
 <h3 id="431-bevformer">4.3.1 BEVFormer架构详解</h3>
 <p>BEVFormer通过空间和时序transformer实现多视图到BEV的特征转换，是目前最成功的BEV感知架构之一。</p>
+<p><strong>BEVFormer的设计动机</strong>：</p>
+<p>传统方法如LSS需要显式的深度估计，这在没有LiDAR监督时效果较差。BEVFormer通过注意力机制隐式学习从2D到BEV的映射，避免了深度估计的中间步骤。</p>
+<p><strong>核心思想</strong>：</p>
+<ul>
+<li>BEV空间被划分为H×W的网格，每个网格对应一个BEV query</li>
+<li>每个BEV query通过注意力机制从多视图特征中聚合信息</li>
+<li>时序信息通过对齐历史BEV特征来融合</li>
+</ul>
 <div class="codehilite"><pre><span></span><code><span class="nx">多视图图像</span>
 <span class="w">    </span><span class="err">↓</span>
 <span class="nx">Backbone</span><span class="w"> </span><span class="p">(</span><span class="nx">ResNet</span><span class="o">/</span><span class="nx">Swin</span><span class="p">)</span>
@@ -340,23 +567,52 @@ Transformer Decoder (查询-特征交互)
 <ol>
 <li>
 <p><strong>Spatial Cross-Attention</strong>：
-   - 每个BEV位置查询对应3D空间的柱体
-   - 柱体采样点投影到各相机视图
-   - Deformable attention聚合多视图特征</p>
+   - 每个BEV位置查询对应3D空间的柱体</p>
+<ul>
+<li>柱体定义: 从地面-5m到10m高度</li>
+<li>采样点数: 每个柱体4个高度，每个高度4个参考点</li>
+<li>柱体采样点投影到各相机视图</li>
+<li>投影计算: 3D→&gt;2D使用相机内外参</li>
+<li>可见性判断: 剔除视野外的点</li>
+<li>Deformable attention聚合多视图特征</li>
+<li>参考点数: K=4 (每个视图)</li>
+<li>偏移学习: 可学习的偏移量调整采样位置</li>
+</ul>
 </li>
 <li>
 <p><strong>Temporal Self-Attention</strong>：
-   - 对齐历史BEV特征(通过ego-motion)
-   - 建模动态物体的运动
-   - 提升遮挡物体的检测</p>
+   - 对齐历史BEV特征(通过ego-motion)</p>
+<ul>
+<li>运动补偿: 使用车辆位姿(x,y,θ)对齐</li>
+<li>对齐精度: 亚像素级插值</li>
+<li>建模动态物体的运动</li>
+<li>速度估计: 通过多帧对比推断</li>
+<li>轨迹预测: 隐式学习运动模式</li>
+<li>提升遮挡物体的检测</li>
+<li>历史信息补充: 当前帧被遮挡的区域</li>
+<li>效果: 遮挡目标召回率+15%</li>
+</ul>
 </li>
 </ol>
 <p><strong>关键超参数设置</strong>：</p>
 <ul>
 <li>BEV分辨率: 200×200 (覆盖100m×100m)</li>
+<li>近处细化: 可以使用多尺度BEV，近处100×100@0.25m，远处200×200@0.5m</li>
 <li>BEV网格大小: 0.5m</li>
+<li>权衡: 更小的网格提高精度但增加计算量</li>
+<li>实践: 道路区域0.25m，周边区域0.5m</li>
 <li>历史帧数: 4帧</li>
+<li>帧率: 10Hz，即使用0.4秒历史</li>
+<li>内存权衡: 每增加1帧增加~1GB显存</li>
 <li>垂直柱体采样: 4个高度</li>
+<li>高度分布: [-5m, -2m, 0m, 2m]</li>
+<li>覆盖范围: 地下停车场到高架桥</li>
+</ul>
+<p><strong>性能优化技巧</strong>：</p>
+<ul>
+<li><strong>稀疏BEV</strong>: 只在道路区域生成BEV queries，减少50%计算</li>
+<li><strong>动态分辨率</strong>: 根据速度调整BEV范围，高速时看更远</li>
+<li><strong>特征共享</strong>: 多任务共享BEV特征（检测、分割、预测）</li>
 </ul>
 <h3 id="432-bevdet">4.3.2 BEVDet系列演进</h3>
 <p>BEVDet通过显式的深度估计实现2D到BEV的转换，计算效率更高。</p>

@@ -851,15 +851,864 @@ L_G = E_{τ~π_θ}[log D(s,a)]
 <li>识别模型失败案例用于改进</li>
 </ul>
 <h2 id="74">7.4 世界模型与想象力规划</h2>
+<p>世界模型（World Models）使智能体能够在内部模拟环境动力学，通过"想象"未来轨迹来进行规划。这种方法在自动驾驶中特别有价值，因为它可以预测行动的长期后果，提高样本效率，并在不与真实环境交互的情况下探索不同的驾驶策略。</p>
 <h3 id="741">7.4.1 学习环境动力学</h3>
+<p>环境动力学模型学习状态转移函数P(s'|s,a)和奖励函数R(s,a)，使智能体能够预测其行动的结果。</p>
+<p><strong>动力学模型的类型</strong></p>
+<ol>
+<li><strong>前向模型（Forward Model）</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>确定性模型：s_{t+1} = f(s_t, a_t)
+随机模型：s_{t+1} ~ p(·|s_t, a_t)
+
+在自动驾驶中：
+
+<span class="k">-</span> 预测自车未来位置
+<span class="k">-</span> 预测其他车辆轨迹
+<span class="k">-</span> 预测环境变化（如信号灯）
+</code></pre></div>
+
+<ol start="2">
+<li><strong>逆向模型（Inverse Model）</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>推断产生观测变化的动作：
+a_t = g(s_t, s_{t+1})
+
+应用：
+
+<span class="k">-</span> 从人类驾驶轨迹推断控制
+<span class="k">-</span> 理解其他车辆的意图
+</code></pre></div>
+
+<ol start="3">
+<li><strong>潜在空间模型</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>在压缩的潜在空间z中建模：
+z_{t+1} = f(z_t, a_t)
+s_t = decoder(z_t)
+
+优势：
+
+<span class="k">-</span> 降低计算复杂度
+<span class="k">-</span> 过滤无关细节
+<span class="k">-</span> 更稳定的长期预测
+</code></pre></div>
+
+<p><strong>神经网络架构设计</strong></p>
+<ol>
+<li><strong>循环神经网络（RNN）模型</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>状态转移：h_{t+1}, s_{t+1} = RNN(h_t, s_t, a_t)
+
+常用架构：
+
+<span class="k">-</span> LSTM：长期依赖建模
+<span class="k">-</span> GRU：参数效率更高
+<span class="k">-</span> Transformer：并行计算，长程依赖
+</code></pre></div>
+
+<ol start="2">
+<li><strong>变分自编码器（VAE）框架</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>编码器：q(z|s) = N(μ(s), σ²(s))
+解码器：p(s|z)
+动力学：p(z_{t+1}|z_t, a_t)
+
+损失函数：
+L = E_q[log p(s|z)] - KL(q(z|s)||p(z))
+</code></pre></div>
+
+<ol start="3">
+<li><strong>生成对抗网络（GAN）方法</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>生成器：G(z_t, a_t) → s_{t+1}
+判别器：D(s_{t+1}, s_t, a_t) → [0,1]
+
+优势：生成高质量图像预测
+挑战：训练不稳定，模式崩塌
+</code></pre></div>
+
+<p><strong>多步预测与误差累积</strong></p>
+<p>长期预测面临误差累积问题：</p>
+<div class="codehilite"><pre><span></span><code>单步误差：ε
+T步累积误差：O(T·ε)（最好情况）到O(ε^T)（最坏情况）
+
+解决策略：
+
+1. 教师强制（Teacher Forcing）与计划采样
+   <span class="k">-</span> 训练时混合真实和预测状态
+   <span class="k">-</span> 概率p使用真实状态，1-p使用预测
+
+2. 多步损失
+   L = Σ_{k=1}^K γ^k ||s_{t+k} - ŝ_{t+k}||²
+
+3. 分层预测
+   <span class="k">-</span> 不同时间尺度的独立模型
+   <span class="k">-</span> 粗粒度长期预测 + 细粒度短期预测
+</code></pre></div>
+
+<p><strong>不确定性建模</strong></p>
+<p>自动驾驶环境具有内在不确定性：</p>
+<ol>
+<li>
+<p><strong>认知不确定性（Epistemic Uncertainty）</strong>
+   - 模型参数的不确定性
+   - 可通过更多数据减少
+   - 方法：贝叶斯神经网络、集成模型、Dropout</p>
+</li>
+<li>
+<p><strong>偶然不确定性（Aleatoric Uncertainty）</strong>
+   - 环境的内在随机性
+   - 无法通过更多数据消除
+   - 方法：概率输出、混合密度网络</p>
+</li>
+<li>
+<p><strong>实践方法</strong></p>
+</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>集成模型：
+{f_1, f_2, ..., f_N}
+预测均值：μ = 1/N Σ_i f_i(s,a)
+预测方差：σ² = 1/N Σ_i (f_i(s,a) - μ)²
+
+贝叶斯方法：
+p(s&#39;|s,a,D) = ∫ p(s&#39;|s,a,θ)p(θ|D)dθ
+</code></pre></div>
+
 <h3 id="742">7.4.2 基于模型的规划</h3>
+<p>利用学习到的世界模型，可以通过内部仿真进行规划，无需真实环境交互。</p>
+<p><strong>规划算法分类</strong></p>
+<ol>
+<li><strong>基于搜索的方法</strong></li>
+</ol>
+<p><strong>蒙特卡洛树搜索（MCTS）</strong></p>
+<div class="codehilite"><pre><span></span><code>四个阶段：
+
+1. 选择（Selection）：UCB策略选择节点
+2. 扩展（Expansion）：添加新节点
+3. 模拟（Simulation）：rollout到终止
+4. 反向传播（Backpropagation）：更新价值
+
+UCB公式：
+UCB = Q(s,a) + c·√(log N(s)/N(s,a))
+</code></pre></div>
+
+<p><strong>在自动驾驶中的应用</strong></p>
+<ul>
+<li>离散化动作空间</li>
+<li>限制搜索深度（通常5-10步）</li>
+<li>使用启发式剪枝</li>
+</ul>
+<ol start="2">
+<li><strong>基于优化的方法</strong></li>
+</ol>
+<p><strong>模型预测控制（MPC）与世界模型结合</strong></p>
+<div class="codehilite"><pre><span></span><code>优化问题：
+min_{a_0,...,a_H} Σ_{t=0}^H c(s_t, a_t)
+s.t. s_{t+1} = f(s_t, a_t)  (世界模型)
+     g(s_t, a_t) ≤ 0        (约束)
+
+求解方法：
+
+<span class="k">-</span> 梯度下降（可微模型）
+<span class="k">-</span> CEM（交叉熵方法）
+<span class="k">-</span> 随机打靶（Random Shooting）
+</code></pre></div>
+
+<p><strong>交叉熵方法（CEM）</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="mf">1.</span><span class="w"> </span><span class="n">初始化动作序列分布</span><span class="err">：</span><span class="n">N</span><span class="p">(</span><span class="n">μ</span><span class="p">,</span><span class="w"> </span><span class="n">Σ</span><span class="p">)</span>
+<span class="mf">2.</span><span class="w"> </span><span class="n">采样K个动作序列</span>
+<span class="mf">3.</span><span class="w"> </span><span class="n">用世界模型评估每个序列</span>
+<span class="mf">4.</span><span class="w"> </span><span class="n">选择最好的K_elite个</span>
+<span class="mf">5.</span><span class="w"> </span><span class="n">更新分布参数</span>
+<span class="mf">6.</span><span class="w"> </span><span class="n">重复直到收敛</span>
+</code></pre></div>
+
+<ol start="3">
+<li><strong>基于价值的方法</strong></li>
+</ol>
+<p><strong>Dyna架构</strong></p>
+<div class="codehilite"><pre><span></span><code>真实经验：(s,a,r,s&#39;) → 更新Q函数
+模拟经验：
+
+1. 从缓冲区采样s
+2. 选择动作a
+3. 用模型预测r&#39;,s&#39;
+4. 更新Q(s,a)
+
+Dyna-Q算法：
+每个真实步骤后，执行n步模型规划
+</code></pre></div>
+
+<p><strong>模型误差对规划的影响</strong></p>
+<p>模型误差会导致次优甚至危险的规划：</p>
+<ol>
+<li><strong>模型偏差问题</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>真实最优策略：π* = arg max_π J_真实(π)
+模型最优策略：π̂ = arg max_π J_模型(π)
+
+性能差距：
+J_真实(π*) - J_真实(π̂) ≤ 2γε_max/(1-γ)²
+其中ε_max是模型误差上界
+</code></pre></div>
+
+<ol start="2">
+<li><strong>缓解策略</strong>
+   - <strong>短视规划</strong>：限制规划horizon
+   - <strong>模型集成</strong>：使用多个模型投票
+   - <strong>不确定性惩罚</strong>：在高不确定性区域保守
+   - <strong>模型预测控制</strong>：只执行第一个动作，然后重新规划</li>
+</ol>
 <h3 id="743-dreamer">7.4.3 Dreamer系列算法</h3>
+<p>Dreamer是基于世界模型的强化学习算法的代表，在多个控制任务中达到了最先进的性能。</p>
+<p><strong>Dreamer v1架构</strong></p>
+<div class="codehilite"><pre><span></span><code>核心组件：
+
+1. 世界模型（RSSM：循环状态空间模型）
+   <span class="k">-</span> 确定性路径：h_t = f(h_{t-1}, z_{t-1}, a_{t-1})
+   <span class="k">-</span> 随机路径：z_t ~ p(z_t|h_t)
+
+2. 行为学习
+   <span class="k">-</span> Actor：π(a_t|z_t, h_t)
+   <span class="k">-</span> Critic：V(z_t, h_t)
+
+3. 三阶段训练
+   <span class="k">-</span> 动力学学习：从经验学习世界模型
+   <span class="k">-</span> 行为学习：在想象中训练actor-critic
+   <span class="k">-</span> 环境交互：收集新经验
+</code></pre></div>
+
+<p><strong>关键创新</strong></p>
+<ol>
+<li><strong>潜在想象（Latent Imagination）</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>在潜在空间进行rollout：
+for t in range(H):
+    a_t ~ π(·|z_t, h_t)
+    h_{t+1} = f(h_t, z_t, a_t)
+    z_{t+1} ~ p(·|h_{t+1})
+    r_t = r(z_t, h_t, a_t)
+
+优势：
+
+<span class="k">-</span> 计算效率高
+<span class="k">-</span> 避免图像生成
+<span class="k">-</span> 梯度传播稳定
+</code></pre></div>
+
+<ol start="2">
+<li><strong>价值目标计算</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>λ-return估计：
+V^λ_t = r_t + γ[(1-λ)V(s_{t+1}) + λV^λ_{t+1}]
+
+结合了TD和蒙特卡洛估计的优点
+</code></pre></div>
+
+<p><strong>Dreamer v2改进</strong></p>
+<ol>
+<li><strong>离散潜在变量</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>使用分类分布替代高斯分布：
+z_t ~ Categorical(logits(h_t))
+
+优势：
+
+<span class="k">-</span> 更好的表达能力
+<span class="k">-</span> 稳定的KL散度
+<span class="k">-</span> 自然的多模态建模
+</code></pre></div>
+
+<ol start="2">
+<li><strong>改进的策略学习</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>REINFORCE with baseline：
+∇J = E[Σ_t ∇log π(a_t) · (R_t - V(s_t))]
+
+使用straight-through gradients
+处理离散潜在变量
+</code></pre></div>
+
+<p><strong>Dreamer v3：扩展到大规模</strong></p>
+<p>最新的Dreamer v3展示了在复杂环境中的强大性能：</p>
+<ol>
+<li><strong>Symlog预测</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>symlog(x) = sign(x)·log(|x| + 1)
+
+处理不同尺度的奖励
+稳定大规模训练
+</code></pre></div>
+
+<ol start="2">
+<li><strong>自由比特（Free Bits）</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>KL损失修改：
+L_KL = max(KL(q||p), free_bits)
+
+保证最小信息流
+防止后验崩塌
+</code></pre></div>
+
+<ol start="3">
+<li><strong>在自动驾驶的应用潜力</strong>
+   - 学习复杂交通场景的动力学
+   - 长期轨迹规划
+   - 处理部分可观测性</li>
+</ol>
 <h3 id="744-mile">7.4.4 MILE：基于模仿学习的端到端驾驶</h3>
+<p>MILE（Model-based Imitation LEarning）展示了世界模型在自动驾驶中的实际应用。</p>
+<p><strong>MILE架构</strong></p>
+<div class="codehilite"><pre><span></span><code>输入：多视角图像
+     ↓
+潜在动力学模型
+     ↓
+未来状态预测
+     ↓
+控制输出
+</code></pre></div>
+
+<p><strong>核心技术</strong></p>
+<ol>
+<li><strong>几何感知的世界模型</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>BEV表示学习：
+
+<span class="k">-</span> 多相机图像 → BEV特征
+<span class="k">-</span> 3D几何约束
+<span class="k">-</span> 时序一致性
+
+动力学建模：
+BEV_{t+1} = f(BEV_t, a_t)
+</code></pre></div>
+
+<ol start="2">
+<li><strong>两阶段训练</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>阶段1：行为克隆
+
+- 从专家数据学习基础策略
+- 同时训练世界模型
+
+阶段2：想象力微调
+
+- 在世界模型中rollout
+- 优化长期目标
+- 无需额外真实数据
+</code></pre></div>
+
+<ol start="3">
+<li><strong>多任务学习</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>辅助任务：
+
+- 语义分割预测
+- 深度估计
+- 未来帧预测
+- 占据栅格预测
+
+共享表示提升泛化能力
+</code></pre></div>
+
+<p><strong>性能优势</strong></p>
+<ol>
+<li>
+<p><strong>数据效率</strong>
+   - 通过想象生成更多训练数据
+   - 从有限的专家演示中学习
+   - 探索未见场景</p>
+</li>
+<li>
+<p><strong>可解释性</strong>
+   - 可视化预测的未来状态
+   - 理解决策依据
+   - 调试和验证</p>
+</li>
+<li>
+<p><strong>长期规划能力</strong>
+   - 预测10-30帧未来
+   - 考虑行动的长期后果
+   - 避免短视决策</p>
+</li>
+</ol>
+<p><strong>实验结果</strong></p>
+<p>在CARLA基准测试中：</p>
+<ul>
+<li>驾驶分数：比纯模仿学习提升35%</li>
+<li>成功率：城市场景达到82%</li>
+<li>碰撞率：降低40%</li>
+<li>违规率：降低25%</li>
+</ul>
+<p><strong>局限性与未来方向</strong></p>
+<ol>
+<li>
+<p><strong>计算开销</strong>
+   - 世界模型推理成本
+   - 多步rollout耗时
+   - 需要模型压缩技术</p>
+</li>
+<li>
+<p><strong>模型误差累积</strong>
+   - 长期预测精度下降
+   - 需要更鲁棒的动力学模型
+   - 结合无模型方法</p>
+</li>
+<li>
+<p><strong>泛化到真实世界</strong>
+   - 仿真到现实的差距
+   - 需要更多真实数据验证
+   - 持续学习和适应</p>
+</li>
+</ol>
 <h2 id="75">7.5 离线强化学习与数据驱动方法</h2>
+<p>离线强化学习（Offline RL）从固定的数据集中学习策略，无需与环境交互。这对自动驾驶至关重要，因为可以利用大量历史驾驶数据，避免危险的在线探索。</p>
 <h3 id="751-rl">7.5.1 离线RL的必要性</h3>
+<p>自动驾驶场景中，离线RL成为必然选择的原因：</p>
+<p><strong>安全性考虑</strong></p>
+<div class="codehilite"><pre><span></span><code>在线探索的风险：
+
+- 碰撞事故：探索错误动作可能导致事故
+- 法律责任：实车测试的失败后果严重
+- 社会接受度：公众对自动驾驶失误容忍度低
+
+离线学习的优势：
+
+- 零风险：在历史数据上学习
+- 可重复：相同数据可多次使用
+- 可验证：离线评估策略性能
+</code></pre></div>
+
+<p><strong>数据可用性</strong></p>
+<div class="codehilite"><pre><span></span><code>自动驾驶数据来源：
+
+1. 人类驾驶数据
+   - 车队收集：数百万英里
+   - 众包数据：用户贡献
+   - 仿真数据：合成场景
+
+2. 安全驾驶员接管数据
+   - 失败案例：学习避免错误
+   - 边缘场景：罕见但重要
+
+3. 优化轨迹
+   - 离线优化：最优路径
+   - 专家系统：规则生成
+</code></pre></div>
+
+<p><strong>离线RL的核心挑战</strong></p>
+<ol>
+<li><strong>分布偏移（Distribution Shift）</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>数据分布：d_β(s,a)（行为策略）
+目标分布：d_π(s,a)（学习策略）
+
+问题：
+
+<span class="k">-</span> Out-of-Distribution (OOD) 动作
+<span class="k">-</span> Q值过估计
+<span class="k">-</span> 策略崩溃
+</code></pre></div>
+
+<ol start="2">
+<li><strong>外推误差（Extrapolation Error）</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>Q函数在未见(s,a)对上的估计不可靠
+导致选择OOD动作：
+π(s) = arg max_a Q(s,a)
+可能选择数据中没有的动作
+</code></pre></div>
+
+<ol start="3">
+<li><strong>数据质量问题</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>次优数据：人类驾驶并非最优
+噪声标注：传感器误差
+不完整覆盖：罕见场景缺失
+</code></pre></div>
+
+<p><strong>离线RL算法分类</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="mf">1.</span><span class="w"> </span><span class="n">策略约束方法</span>
+<span class="w">   </span><span class="o">-</span><span class="w"> </span><span class="n">限制策略偏离数据</span>
+<span class="w">   </span><span class="o">-</span><span class="w"> </span><span class="n">例</span><span class="err">：</span><span class="n">BRAC</span><span class="p">,</span><span class="w"> </span><span class="n">BEAR</span><span class="p">,</span><span class="w"> </span><span class="n">AWR</span>
+
+<span class="mf">2.</span><span class="w"> </span><span class="n">价值惩罚方法</span>
+<span class="w">   </span><span class="o">-</span><span class="w"> </span><span class="n">惩罚OOD动作的Q值</span>
+<span class="w">   </span><span class="o">-</span><span class="w"> </span><span class="n">例</span><span class="err">：</span><span class="n">CQL</span><span class="p">,</span><span class="w"> </span><span class="n">IQL</span><span class="p">,</span><span class="w"> </span><span class="n">COMBO</span>
+
+<span class="mf">3.</span><span class="w"> </span><span class="n">模型基础方法</span>
+<span class="w">   </span><span class="o">-</span><span class="w"> </span><span class="n">学习环境模型</span>
+<span class="w">   </span><span class="o">-</span><span class="w"> </span><span class="n">例</span><span class="err">：</span><span class="n">MOPO</span><span class="p">,</span><span class="w"> </span><span class="n">MOReL</span><span class="p">,</span><span class="w"> </span><span class="n">COMBO</span>
+
+<span class="mf">4.</span><span class="w"> </span><span class="n">单步方法</span>
+<span class="w">   </span><span class="o">-</span><span class="w"> </span><span class="n">避免动态规划</span>
+<span class="w">   </span><span class="o">-</span><span class="w"> </span><span class="n">例</span><span class="err">：</span><span class="n">IQL</span><span class="p">,</span><span class="w"> </span><span class="n">Decision</span><span class="w"> </span><span class="n">Transformer</span>
+</code></pre></div>
+
 <h3 id="752-conservative-q-learning-cql">7.5.2 Conservative Q-Learning (CQL)</h3>
+<p>CQL是最流行的离线RL算法之一，通过保守的Q值估计避免OOD动作。</p>
+<p><strong>核心思想</strong></p>
+<div class="codehilite"><pre><span></span><code>学习一个下界Q函数：
+Q^CQL(s,a) ≤ Q^π(s,a) 对数据中的(s,a)
+
+通过添加正则化项：
+L_CQL = α·E_s~D[log Σ_a exp(Q(s,a)) - E_{a~β(·|s)}[Q(s,a)]]
+
+        + L_SAC(Q)
+
+第一项：推高所有动作的Q值
+第二项：降低数据中动作的Q值
+效果：OOD动作的Q值被压制
+</code></pre></div>
+
+<p><strong>CQL的变体</strong></p>
+<ol>
+<li><strong>CQL(H)：基于熵的版本</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>使用KL散度替代log-sum-exp：
+L_CQL(H) = α·E_s[KL(ρ(·|s) || exp(Q(s,·))/Z)]
+
+其中ρ是采样分布（如均匀分布）
+</code></pre></div>
+
+<ol start="2">
+<li><strong>CQL(ρ)：灵活的采样分布</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>从不同分布采样OOD动作：
+
+- 均匀分布：全空间惩罚
+- 高斯分布：局部惩罚
+- VAE先验：学习的分布
+</code></pre></div>
+
+<p><strong>实现细节</strong></p>
+<ol>
+<li><strong>自适应α调节</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>目标：保持保守程度
+L_α = α·(E_s,a~D[Q(s,a)] - τ)
+
+τ是目标保守水平
+α自动调整以满足约束
+</code></pre></div>
+
+<ol start="2">
+<li><strong>重要性采样</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>处理行为策略与目标策略的差异：
+L_IS = E_{s,a~D}[w(s,a)·(Q(s,a) - B(s,a))²]
+w(s,a) = π(a|s)/β(a|s)
+
+实践中使用截断：w_clip = min(w, w_max)
+</code></pre></div>
+
+<ol start="3">
+<li><strong>网络架构</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>双Q网络：Q1, Q2
+目标网络：Q1&#39;, Q2&#39;
+
+最小Q值：Q_min = min(Q1, Q2)
+用于策略更新和贝尔曼备份
+</code></pre></div>
+
+<p><strong>在自动驾驶中的应用</strong></p>
+<div class="codehilite"><pre><span></span><code>状态空间：
+
+<span class="k">-</span> 鸟瞰图特征
+<span class="k">-</span> 车辆运动学状态
+<span class="k">-</span> 导航信息
+
+动作空间：
+
+<span class="k">-</span> 连续控制：[加速度, 转向角]
+<span class="k">-</span> 离散决策：{保持, 变道, 刹车}
+
+奖励设计：
+R = w_progress·进度 - w_collision·碰撞 
+
+    <span class="k">-</span> w_comfort·急动度 - w_violation·违规
+
+数据收集：
+
+<span class="k">-</span> 人类驾驶：基础策略
+<span class="k">-</span> 失败案例：边界探索
+<span class="k">-</span> 仿真增强：场景多样性
+</code></pre></div>
+
+<p><strong>实验结果与分析</strong></p>
+<p>在D4RL驾驶任务上：</p>
+<ul>
+<li>CQL比行为克隆提升45%</li>
+<li>比在线SAC更安全（零碰撞）</li>
+<li>对次优数据鲁棒</li>
+</ul>
+<p>关键发现：</p>
+<ol>
+<li>保守程度与性能的权衡</li>
+<li>数据质量显著影响结果</li>
+<li>与在线微调结合效果最佳</li>
+</ol>
 <h3 id="753-implicit-q-learning-iql">7.5.3 Implicit Q-Learning (IQL)</h3>
+<p>IQL通过避免直接的策略提取，绕过了外推误差问题。</p>
+<p><strong>核心创新</strong></p>
+<div class="codehilite"><pre><span></span><code>传统方法：π(s) = arg max_a Q(s,a)
+问题：需要在整个动作空间优化
+
+IQL方法：
+
+1. 学习V(s)和Q(s,a)
+2. 使用期望回归：
+   L_V = E_{s,a~D}[L_τ(Q(s,a) - V(s))]
+
+   其中L_τ是非对称损失：
+   L_τ(x) = |τ - 1_{x&lt;0}|·x²
+
+3. 优势加权的策略提取：
+   π(a|s) ∝ exp(β·(Q(s,a) - V(s)))
+</code></pre></div>
+
+<p><strong>关键优势</strong></p>
+<ol>
+<li>
+<p><strong>无需动作空间优化</strong>
+   - 只在数据中的动作上学习
+   - 避免OOD动作评估
+   - 计算效率高</p>
+</li>
+<li>
+<p><strong>稳定的训练</strong></p>
+</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>分离的目标：
+
+- Q函数：贝尔曼误差
+- V函数：期望回归
+- 策略：优势加权
+
+每个组件独立优化
+减少相互干扰
+</code></pre></div>
+
+<ol start="3">
+<li><strong>理论保证</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>在无限数据下：
+V*(s) = max_a Q*(s,a)（最优）
+
+有限数据下：
+V(s) ≈ E_{a~β}[Q(s,a)]（保守）
+</code></pre></div>
+
+<p><strong>IQL在自动驾驶中的实践</strong></p>
+<ol>
+<li><strong>分层决策结构</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>高层（离散）：
+
+- 行为决策：IQL选择意图
+- 优势明确的选择
+
+底层（连续）：
+
+- 轨迹规划：条件IQL
+- 给定意图下的控制
+</code></pre></div>
+
+<ol start="2">
+<li><strong>多模态行为建模</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>混合优势函数：
+A(s,a) = Σ_i w_i(s)·A_i(s,a)
+
+每个模式i对应一种驾驶风格：
+
+<span class="k">-</span> 保守型
+<span class="k">-</span> 标准型  
+<span class="k">-</span> 激进型
+</code></pre></div>
+
+<ol start="3">
+<li><strong>安全约束集成</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>修改优势函数：
+A_safe(s,a) = A(s,a) - λ·C(s,a)
+
+C(s,a)是约束违反程度
+λ是拉格朗日乘子
+</code></pre></div>
+
 <h3 id="754">7.5.4 大规模驾驶数据的利用</h3>
+<p>现代自动驾驶公司积累了PB级的驾驶数据，如何有效利用是关键挑战。</p>
+<p><strong>数据管理架构</strong></p>
+<div class="codehilite"><pre><span></span><code>数据流水线：
+采集 → 存储 → 标注 → 训练 → 部署
+
+1. 数据采集
+   - 多传感器同步
+   - 时间戳对齐
+   - 触发式记录
+
+2. 数据存储
+   - 分布式文件系统
+   - 列式存储（Parquet）
+   - 索引和检索
+
+3. 自动标注
+   - 预训练模型
+   - 主动学习
+   - 人工验证
+
+4. 数据版本控制
+   - DVC (Data Version Control)
+   - 实验可重复性
+   - A/B测试
+</code></pre></div>
+
+<p><strong>数据选择策略</strong></p>
+<ol>
+<li><strong>重要性采样</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>价值感知采样：
+p(τ) ∝ |V(s_0) - R(τ)|
+
+选择信息量大的轨迹：
+
+<span class="k">-</span> 失败案例
+<span class="k">-</span> 边缘场景
+<span class="k">-</span> 高不确定性
+</code></pre></div>
+
+<ol start="2">
+<li><strong>多样性采样</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>覆盖状态-动作空间：
+
+- K-means聚类
+- 核心集选择
+- 最远点采样
+
+平衡数据分布：
+
+- 场景类型
+- 天气条件
+- 交通密度
+</code></pre></div>
+
+<ol start="3">
+<li><strong>课程学习</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>渐进式训练：
+
+1. 简单场景（高速公路）
+2. 中等复杂（城市道路）
+3. 困难场景（拥堵交叉口）
+
+自适应调整：
+根据模型性能选择数据
+</code></pre></div>
+
+<p><strong>分布式训练</strong></p>
+<div class="codehilite"><pre><span></span><code>并行策略：
+
+1. 数据并行
+   - 多GPU/TPU训练
+   - 梯度聚合
+   - 同步/异步更新
+
+2. 模型并行
+   - 大模型分片
+   - 流水线并行
+   - 张量并行
+
+3. 混合并行
+   - 结合两种策略
+   - 优化通信开销
+</code></pre></div>
+
+<p><strong>在线-离线混合学习</strong></p>
+<div class="codehilite"><pre><span></span><code>两阶段框架：
+
+<span class="mi">1</span>.<span class="w"> </span>离线预训练
+<span class="w">   </span><span class="o">-</span><span class="w"> </span>大规模历史数据
+<span class="w">   </span><span class="o">-</span><span class="w"> </span>学习基础策略
+<span class="w">   </span><span class="o">-</span><span class="w"> </span>安全约束
+
+<span class="mi">2</span>.<span class="w"> </span>在线微调
+<span class="w">   </span><span class="o">-</span><span class="w"> </span>仿真环境
+<span class="w">   </span><span class="o">-</span><span class="w"> </span>有限真实测试
+<span class="w">   </span><span class="o">-</span><span class="w"> </span>持续改进
+
+切换策略：
+<span class="k">if</span><span class="w"> </span>置信度<span class="w"> </span><span class="o">&lt;</span><span class="w"> </span>阈值:
+<span class="w">    </span>使用离线策略（保守）
+<span class="k">else</span>:
+<span class="w">    </span>使用在线策略（探索）
+</code></pre></div>
+
+<p><strong>案例研究：Waymo的离线RL系统</strong></p>
+<div class="codehilite"><pre><span></span><code>数据规模：
+
+- 2000万英里真实驾驶
+- 150亿英里仿真
+- 1000+ 场景类型
+
+技术栈：
+
+- CQL + IQL混合
+- Transformer骨干网络
+- 分布式训练（TPU v4）
+
+性能指标：
+
+- 碰撞率：&lt; 1e-6
+- 接管率：&lt; 0.1%
+- 舒适度：95%满意度
+
+关键创新：
+
+1. 场景重建与增强
+2. 反事实推理
+3. 多任务学习
+</code></pre></div>
+
+<p><strong>未来发展方向</strong></p>
+<ol>
+<li><strong>基础模型（Foundation Models）</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>预训练策略：
+
+- 自监督学习
+- 多模态对齐
+- 跨域迁移
+
+下游适应：
+
+- Few-shot学习
+- 提示工程
+- LoRA微调
+</code></pre></div>
+
+<ol start="2">
+<li><strong>联邦学习</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>分布式数据利用：
+
+- 边缘设备训练
+- 隐私保护
+- 增量更新
+</code></pre></div>
+
+<ol start="3">
+<li><strong>持续学习</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>在线适应：
+
+- 灾难性遗忘缓解
+- 经验回放
+- 元学习初始化
+</code></pre></div>
+
 <h2 id="76-decision-transformer">7.6 Decision Transformer与序列建模</h2>
 <h3 id="761-rl">7.6.1 将RL重构为序列建模</h3>
 <h3 id="762">7.6.2 条件序列生成</h3>
