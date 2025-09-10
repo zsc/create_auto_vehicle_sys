@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>第6章：决策、规划与控制</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">自动驾驶系统工程教程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第1章：自动驾驶导论</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第2章：自动驾驶车辆定位</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第3章：自动驾驶感知系统</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第4章：深度学习在自动驾驶感知中的应用</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第5章：预测与路径规划</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第6章：决策、规划与控制</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第7章：基于强化学习的规划与控制</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第8章：自动驾驶客户端系统</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第9章：自动驾驶云平台</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第10章：复杂交通环境下的末端配送车辆</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第11章：端到端自动驾驶</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter12.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第12章：Vision-Language-Action (VLA) 模型在自动驾驶中的应用</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter13.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第13章：基于Transformer的感知系统</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter14.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第14章：具身智能与自动驾驶</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="6">第6章：决策、规划与控制</h1>
+<p>决策、规划与控制模块是自动驾驶系统的"大脑"，负责将感知和预测信息转化为具体的车辆控制指令。本章将深入探讨从高层行为决策到底层控制的完整技术链路，包括行为决策的架构设计、运动规划的优化方法、轨迹生成的约束处理，以及车辆控制的实现策略。我们将重点关注2023-2025年的最新进展，包括基于学习的规划方法、差分规划器、以及MPC在实时系统中的高效实现。</p>
+<h2 id="_1">学习目标</h2>
+<p>完成本章学习后，您将能够：</p>
+<ul>
+<li>设计和实现多层次的决策规划架构</li>
+<li>掌握主流运动规划算法的原理和工程实现</li>
+<li>理解轨迹优化中的成本函数设计和约束处理</li>
+<li>实现横纵向解耦和联合的车辆控制器</li>
+<li>评估规划结果的安全性、舒适性和效率</li>
+<li>处理动态环境中的实时重规划问题</li>
+</ul>
+<h2 id="61">6.1 行为决策层</h2>
+<p>行为决策层负责生成高层驾驶策略，如车道保持、换道、超车、让行等。这一层需要理解交通规则、处理多智能体交互，并在安全性、效率和舒适性之间做出权衡。</p>
+<h3 id="611">6.1.1 有限状态机架构</h3>
+<p>有限状态机（FSM）是最经典的行为决策方法，通过明确的状态转换逻辑实现决策。</p>
+<div class="codehilite"><pre><span></span><code>        [车道保持]
+           ↑ ↓
+    [准备换道] ←→ [执行换道]
+           ↓ ↑
+        [紧急制动]
+</code></pre></div>
+
+<p><strong>优势</strong>：</p>
+<ul>
+<li>逻辑清晰，易于理解和调试</li>
+<li>符合功能安全要求（ISO 26262）</li>
+<li>状态转换条件可精确控制</li>
+</ul>
+<p><strong>劣势</strong>：</p>
+<ul>
+<li>难以处理复杂场景的组合爆炸</li>
+<li>状态转换边界可能导致振荡</li>
+<li>缺乏对不确定性的建模能力</li>
+</ul>
+<p><strong>工程实践要点</strong>：</p>
+<ol>
+<li>使用分层FSM降低复杂度，上层管理驾驶模式（高速巡航、城市驾驶、泊车），下层处理具体行为</li>
+<li>引入迟滞机制避免频繁切换：例如换道决策需要目标车道优势维持Δt时间</li>
+<li>状态转换条件参数化，支持在线调优</li>
+</ol>
+<h3 id="612">6.1.2 基于规则的决策树</h3>
+<p>决策树通过嵌套的if-then规则实现决策，常与FSM结合使用。</p>
+<p><strong>设计原则</strong>：</p>
+<ul>
+<li>安全规则优先级最高（最小安全距离、最大减速度限制）</li>
+<li>交通规则次之（信号灯、标志、道路标线）</li>
+<li>效率和舒适性规则最后考虑</li>
+</ul>
+<p><strong>规则优先级示例</strong>：</p>
+<ol>
+<li>紧急避障 (TTC &lt; 2s)</li>
+<li>交通信号遵守</li>
+<li>车道线约束</li>
+<li>目标速度跟踪</li>
+<li>舒适性优化</li>
+</ol>
+<h3 id="613">6.1.3 基于学习的决策方法</h3>
+<p>近年来，深度学习和强化学习在行为决策中得到广泛应用。</p>
+<p><strong>逆强化学习（IRL）</strong>：
+从人类驾驶数据中学习奖励函数，然后用于决策。Maximum Entropy IRL是主流方法：</p>
+<div class="codehilite"><pre><span></span><code>R(s,a) = θᵀφ(s,a)
+</code></pre></div>
+
+<p>其中φ(s,a)是特征向量，θ是学习的权重。</p>
+<p><strong>模仿学习（IL）</strong>：
+直接从专家演示学习策略π(a|s)。行为克隆（BC）是最简单的方法，但容易出现分布偏移问题。</p>
+<p><strong>混合方法</strong>：</p>
+<ul>
+<li>使用神经网络提供决策建议，FSM进行安全验证</li>
+<li>学习的成本函数 + 基于优化的规划</li>
+<li>Transformer预测多个未来行为选项，规则系统选择</li>
+</ul>
+<h3 id="614">6.1.4 多智能体交互建模</h3>
+<p>自动驾驶需要预测和响应其他交通参与者的行为。</p>
+<p><strong>博弈论方法</strong>：</p>
+<ul>
+<li>Nash均衡求解多车交互</li>
+<li>Level-k推理建模不同驾驶风格</li>
+<li>社会价值导向（SVO）描述合作程度</li>
+</ul>
+<p><strong>意图识别</strong>：</p>
+<ul>
+<li>基于轨迹模式的意图分类</li>
+<li>注意力机制识别交互对象</li>
+<li>概率图模型建模意图演化</li>
+</ul>
+<h2 id="62">6.2 运动规划</h2>
+<p>运动规划将行为决策转化为可行的轨迹，需要考虑动力学约束、障碍物避让和优化目标。</p>
+<h3 id="621">6.2.1 规划空间表示</h3>
+<p><strong>笛卡尔空间 vs Frenet坐标系</strong>：</p>
+<p>Frenet坐标系沿道路中心线定义，将规划问题解耦为横向（d）和纵向（s）：</p>
+<ul>
+<li>s: 沿道路中心线的弧长</li>
+<li>d: 到中心线的横向偏移</li>
+<li>简化了车道保持和换道的表达</li>
+</ul>
+<p><strong>时空规划 vs 空间规划</strong>：</p>
+<ul>
+<li>时空规划：轨迹表示为(x(t), y(t))，直接包含时间信息</li>
+<li>空间规划：先规划路径，再进行速度规划</li>
+<li>时空规划更适合动态障碍物，空间规划计算效率更高</li>
+</ul>
+<h3 id="622">6.2.2 基于图搜索的方法</h3>
+<p><strong>A*及其变体</strong>：</p>
+<div class="codehilite"><pre><span></span><code>f(n) = g(n) + h(n)
+</code></pre></div>
+
+<ul>
+<li>g(n): 起点到节点n的实际代价</li>
+<li>h(n): 节点n到目标的启发式估计</li>
+<li>保证最优性需要h(n)满足一致性</li>
+</ul>
+<p><strong>Hybrid A</strong>*：
+结合连续空间和离散搜索：</p>
+<ul>
+<li>状态空间：(x, y, θ)</li>
+<li>使用Reeds-Shepp曲线连接节点</li>
+<li>考虑车辆运动学约束</li>
+</ul>
+<p><strong>工程优化</strong>：</p>
+<ol>
+<li>多分辨率搜索：远处粗糙，近处精细</li>
+<li>启发式函数设计：结合非完整约束的下界</li>
+<li>节点扩展剪枝：基于可达性分析</li>
+</ol>
+<h3 id="623">6.2.3 基于采样的方法</h3>
+<p><strong>RRT (Rapidly-exploring Random Tree)</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="mf">1.</span><span class="w"> </span><span class="n">随机采样配置空间点</span><span class="w"> </span><span class="n">x_rand</span>
+<span class="mf">2.</span><span class="w"> </span><span class="n">找到树中最近节点</span><span class="w"> </span><span class="n">x_near</span>
+<span class="mf">3.</span><span class="w"> </span><span class="n">扩展步长δ生成</span><span class="w"> </span><span class="n">x_new</span>
+<span class="mf">4.</span><span class="w"> </span><span class="n">碰撞检测</span><span class="err">，</span><span class="n">加入树中</span>
+</code></pre></div>
+
+<p><strong>RRT*优化</strong>：</p>
+<ul>
+<li>渐进最优性：随着采样增加收敛到最优解</li>
+<li>重连接操作：新节点加入时优化局部路径</li>
+<li>Informed RRT*：采样集中在椭圆区域提高效率</li>
+</ul>
+<p><strong>实时性改进</strong>：</p>
+<ul>
+<li>Anytime RRT*：快速获得可行解，持续优化</li>
+<li>Kinodynamic RRT*：直接在状态空间采样</li>
+<li>并行化：GPU加速碰撞检测</li>
+</ul>
+<h3 id="624">6.2.4 基于优化的方法</h3>
+<p>将轨迹规划形式化为优化问题：</p>
+<div class="codehilite"><pre><span></span><code>min J = ∫[L(x(t), u(t)) + λ·g(x(t))]dt
+s.t. ẋ = f(x, u)  (动力学约束)
+     h(x) ≤ 0     (障碍物约束)
+     u_min ≤ u ≤ u_max (控制约束)
+</code></pre></div>
+
+<p><strong>数值方法</strong>：</p>
+<ul>
+<li>直接配点法：离散化轨迹，转化为NLP</li>
+<li>打靶法：优化控制序列，前向积分状态</li>
+<li>微分动态规划（DDP）：二阶方法，快速收敛</li>
+</ul>
+<p><strong>凸化技术</strong>：</p>
+<ul>
+<li>顺序凸规划（SCP）：迭代线性化非凸约束</li>
+<li>松弛方法：引入松弛变量处理非凸约束</li>
+<li>信赖域方法：保证收敛性</li>
+</ul>
+<h2 id="63">6.3 轨迹优化</h2>
+<h3 id="631">6.3.1 成本函数设计</h3>
+<p>轨迹优化的核心是设计合理的成本函数，平衡多个目标：</p>
+<p><strong>基础成本项</strong>：</p>
+<div class="codehilite"><pre><span></span><code>J = w₁·J_safety + w₂·J_comfort + w₃·J_efficiency + w₄·J_feasibility
+</code></pre></div>
+
+<p><strong>安全性成本</strong>：</p>
+<ul>
+<li>障碍物距离：exp(-d/σ)，指数惩罚近距离</li>
+<li>道路边界：二次惩罚越界</li>
+<li>动态障碍物：考虑相对速度的TTC</li>
+</ul>
+<p><strong>舒适性成本</strong>：</p>
+<ul>
+<li>加速度：∫a²dt</li>
+<li>加加速度（jerk）：∫j²dt</li>
+<li>横向加速度：∫(v²κ)²dt，其中κ是曲率</li>
+<li>方向盘转角率：∫ω²dt</li>
+</ul>
+<p><strong>效率成本</strong>：</p>
+<ul>
+<li>行程时间：T</li>
+<li>与期望速度偏差：∫(v - v_ref)²dt</li>
+<li>路径长度：∫√(ẋ² + ẏ²)dt</li>
+</ul>
+<p><strong>参数自适应</strong>：</p>
+<ul>
+<li>场景相关权重：高速vs市区不同参数</li>
+<li>在线学习：基于驾驶员反馈调整</li>
+<li>多目标优化：Pareto前沿分析</li>
+</ul>
+<h3 id="632">6.3.2 约束处理</h3>
+<p><strong>硬约束 vs 软约束</strong>：</p>
+<ul>
+<li>硬约束：必须满足（碰撞避免、最大加速度）</li>
+<li>软约束：可以违反但有惩罚（舒适性、效率）</li>
+<li>障碍函数法：-log(h(x))将约束编码到目标函数</li>
+</ul>
+<p><strong>动力学约束</strong>：
+单车模型（适用于低速）：</p>
+<div class="codehilite"><pre><span></span><code>ẋ = v·cos(θ)
+ẏ = v·sin(θ)
+θ̇ = v·tan(δ)/L
+</code></pre></div>
+
+<p>车辆动力学模型（高速需要）：</p>
+<div class="codehilite"><pre><span></span><code>考虑轮胎滑移角、质心侧偏等
+</code></pre></div>
+
+<p><strong>时间一致性约束</strong>：</p>
+<ul>
+<li>速度连续性：|v(t+Δt) - v(t)| ≤ a_max·Δt</li>
+<li>加速度连续性：|a(t+Δt) - a(t)| ≤ j_max·Δt</li>
+<li>曲率连续性：G²连续的样条曲线</li>
+</ul>
+<h3 id="633">6.3.3 数值优化算法</h3>
+<p><strong>IPOPT（内点法）</strong>：</p>
+<ul>
+<li>适用于大规模非线性规划</li>
+<li>二阶收敛速度</li>
+<li>需要精确的梯度和Hessian</li>
+</ul>
+<p><strong>SQP（序列二次规划）</strong>：</p>
+<ul>
+<li>局部二次近似</li>
+<li>处理等式和不等式约束</li>
+<li>适合中等规模问题</li>
+</ul>
+<p><strong>ADMM（交替方向乘子法）</strong>：</p>
+<ul>
+<li>分布式优化</li>
+<li>将问题分解为多个子问题</li>
+<li>适合并行计算</li>
+</ul>
+<p><strong>实时性保证</strong>：</p>
+<ol>
+<li>热启动：使用上一帧解作为初值</li>
+<li>早停：达到可接受精度即可</li>
+<li>分层优化：粗规划+局部精调</li>
+<li>GPU加速：并行计算梯度</li>
+</ol>
+<h2 id="64">6.4 车辆控制</h2>
+<p>车辆控制层将规划的轨迹转换为具体的控制指令（方向盘转角、油门、刹车）。控制器设计需要考虑车辆动力学、执行器延迟和外部扰动。</p>
+<h3 id="641">6.4.1 横向控制</h3>
+<p>横向控制负责方向盘转角控制，实现路径跟踪。</p>
+<p><strong>Pure Pursuit（纯跟踪）</strong>：</p>
+<p>基于几何的方法，通过前视点进行路径跟踪：</p>
+<div class="codehilite"><pre><span></span><code>δ = arctan(2L·sin(α)/l_d)
+</code></pre></div>
+
+<p>其中：</p>
+<ul>
+<li>L：轴距</li>
+<li>α：前视点与车辆朝向夹角  </li>
+<li>l_d：前视距离（通常l_d = k·v，k为增益）</li>
+</ul>
+<p>优点：简单稳定，低速性能好
+缺点：高速易振荡，稳态误差大</p>
+<p><strong>Stanley控制器</strong>：</p>
+<p>Stanford大学DARPA挑战赛方案：</p>
+<div class="codehilite"><pre><span></span><code>δ = θ_e + arctan(k·e/v)
+</code></pre></div>
+
+<p>其中：</p>
+<ul>
+<li>θ_e：航向误差</li>
+<li>e：横向误差</li>
+<li>k：增益参数</li>
+</ul>
+<p>特点：</p>
+<ul>
+<li>同时考虑航向和位置误差</li>
+<li>高速稳定性好</li>
+<li>参数调节直观</li>
+</ul>
+<p><strong>LQR（线性二次调节器）</strong>：</p>
+<p>基于线性化模型的最优控制：</p>
+<p>状态空间模型：</p>
+<div class="codehilite"><pre><span></span><code>ẋ = Ax + Bu
+y = Cx
+</code></pre></div>
+
+<p>成本函数：</p>
+<div class="codehilite"><pre><span></span><code>J = ∫(x^T Q x + u^T R u)dt
+</code></pre></div>
+
+<p>反馈增益通过Riccati方程求解：</p>
+<div class="codehilite"><pre><span></span><code>K = R^(-1)B^T P
+</code></pre></div>
+
+<p>优势：</p>
+<ul>
+<li>理论保证稳定性</li>
+<li>多目标权衡</li>
+<li>可处理多输入多输出</li>
+</ul>
+<h3 id="642">6.4.2 纵向控制</h3>
+<p>纵向控制管理速度，包括加速和制动。</p>
+<p><strong>PID控制器</strong>：</p>
+<p>经典的反馈控制：</p>
+<div class="codehilite"><pre><span></span><code>u(t) = K_p·e(t) + K_i·∫e(τ)dτ + K_d·de/dt
+</code></pre></div>
+
+<p>工程实践：</p>
+<ul>
+<li>防积分饱和：限制积分项范围</li>
+<li>微分滤波：避免噪声放大</li>
+<li>增益调度：根据速度调整参数</li>
+</ul>
+<p><strong>前馈+反馈控制</strong>：</p>
+<div class="codehilite"><pre><span></span><code>u = u_ff + u_fb
+</code></pre></div>
+
+<p>前馈项基于模型预测：</p>
+<ul>
+<li>空气阻力：F_air = 0.5·ρ·C_d·A·v²</li>
+<li>坡度阻力：F_slope = m·g·sin(θ)</li>
+<li>滚动阻力：F_roll = C_r·m·g</li>
+</ul>
+<p>反馈项补偿模型误差和扰动。</p>
+<p><strong>智能巡航控制（ACC）</strong>：</p>
+<p>时距策略：</p>
+<div class="codehilite"><pre><span></span><code>d_des = d_0 + τ·v
+</code></pre></div>
+
+<p>其中τ是期望时距（通常1.5-2秒）。</p>
+<p>控制律设计考虑：</p>
+<ul>
+<li>前车加速度估计</li>
+<li>舒适性约束（|a| &lt; 2m/s², |j| &lt; 1m/s³）</li>
+<li>燃油经济性</li>
+</ul>
+<h3 id="643">6.4.3 联合横纵向控制</h3>
+<p><strong>Model Predictive Control (MPC)</strong>：</p>
+<p>MPC通过在线求解优化问题实现最优控制：</p>
+<div class="codehilite"><pre><span></span><code>min Σ[||x_k - x_ref||²_Q + ||u_k||²_R + ||Δu_k||²_S]
+s.t. x_{k+1} = f(x_k, u_k)
+     u_min ≤ u_k ≤ u_max
+     |Δu_k| ≤ Δu_max
+     g(x_k) ≤ 0  (约束)
+</code></pre></div>
+
+<p><strong>实时MPC实现</strong>：</p>
+<ol>
+<li><strong>线性化</strong>：在参考轨迹附近线性化，形成线性时变MPC</li>
+<li>
+<p><strong>快速求解器</strong>：
+   - OSQP：二次规划求解器
+   - ACADO：自动微分和代码生成
+   - 显式MPC：离线计算，在线查表</p>
+</li>
+<li>
+<p><strong>预测模型</strong>：
+   - 运动学模型（低速）
+   - 单轨模型（中速）
+   - 双轨模型（高速、极限工况）</p>
+</li>
+</ol>
+<p><strong>鲁棒MPC</strong>：</p>
+<p>考虑不确定性：</p>
+<ul>
+<li>管道MPC：约束收紧保证鲁棒性</li>
+<li>场景MPC：多场景优化</li>
+<li>随机MPC：概率约束</li>
+</ul>
+<h3 id="644">6.4.4 执行器建模与补偿</h3>
+<p><strong>执行器延迟</strong>：</p>
+<p>转向系统延迟（50-100ms）：</p>
+<div class="codehilite"><pre><span></span><code>δ_actual(t) = δ_cmd(t - τ_delay)
+</code></pre></div>
+
+<p>补偿策略：</p>
+<ul>
+<li>Smith预估器</li>
+<li>预测控制指令</li>
+<li>延迟状态扩增</li>
+</ul>
+<p><strong>执行器动力学</strong>：</p>
+<p>一阶系统近似：</p>
+<div class="codehilite"><pre><span></span><code>τ·δ̇ + δ = δ_cmd
+</code></pre></div>
+
+<p>补偿方法：</p>
+<ul>
+<li>逆动力学前馈</li>
+<li>模型预测中包含执行器模型</li>
+</ul>
+<p><strong>制动系统特性</strong>：</p>
+<ul>
+<li>液压延迟：100-200ms</li>
+<li>制动力非线性</li>
+<li>ABS介入影响</li>
+</ul>
+<p>建模方法：</p>
+<ul>
+<li>查表法</li>
+<li>神经网络拟合</li>
+<li>分段线性模型</li>
+</ul>
+<h2 id="65">6.5 安全性与舒适性设计</h2>
+<h3 id="651">6.5.1 安全保障机制</h3>
+<p><strong>分层安全架构</strong>：</p>
+<div class="codehilite"><pre><span></span><code>Level 3: 主规划器（优化性能）
+    ↓
+Level 2: 安全监控器（验证轨迹）
+    ↓  
+Level 1: 紧急制动（最后防线）
+</code></pre></div>
+
+<p><strong>形式化验证方法</strong>：</p>
+<ul>
+<li><strong>可达集分析</strong>：计算所有可能状态</li>
+<li><strong>障碍函数</strong>：保证前向不变性</li>
+<li><strong>控制障碍函数（CBF）</strong>：</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>ḣ(x) + α(h(x)) ≥ 0
+</code></pre></div>
+
+<p>保证安全集合前向不变</p>
+<p><strong>责任敏感安全（RSS）模型</strong>：</p>
+<p>Intel/Mobileye提出的数学模型：</p>
+<ul>
+<li>安全距离：d_safe = v·τ + v²/(2a_brake) - v_front²/(2a_front)</li>
+<li>横向安全：最小横向距离</li>
+<li>正确响应：定义安全动作空间</li>
+</ul>
+<h3 id="652">6.5.2 舒适性指标</h3>
+<p><strong>ISO 2631标准</strong>：</p>
+<p>振动舒适性评价：</p>
+<ul>
+<li>加权加速度：考虑频率响应</li>
+<li>暴露时间：长时间vs短时间</li>
+<li>方向敏感性：垂直vs水平</li>
+</ul>
+<p><strong>驾驶舒适性指标</strong>：</p>
+<ol>
+<li>
+<p><strong>加速度限制</strong>：
+   - 纵向：|a_x| &lt; 2.5 m/s²（正常）
+   - 横向：|a_y| &lt; 2.0 m/s²（正常）
+   - 紧急情况可放宽到4-5 m/s²</p>
+</li>
+<li>
+<p><strong>加加速度限制</strong>：
+   - 纵向：|j_x| &lt; 2.0 m/s³
+   - 横向：|j_y| &lt; 1.5 m/s³</p>
+</li>
+<li>
+<p><strong>频域分析</strong>：
+   - 0.5-2 Hz：最敏感频段
+   - 低通滤波平滑轨迹</p>
+</li>
+</ol>
+<h3 id="653">6.5.3 紧急避障策略</h3>
+<p><strong>紧急制动 vs 紧急转向</strong>：</p>
+<p>判断准则：</p>
+<div class="codehilite"><pre><span></span><code>制动距离：d_brake = v²/(2·μ·g)
+转向距离：d_swerve ≈ 1.2·d_brake（考虑横向动力学）
+</code></pre></div>
+
+<p>决策逻辑：</p>
+<ol>
+<li>计算各选项的碰撞风险</li>
+<li>评估次生事故风险</li>
+<li>选择总风险最小方案</li>
+</ol>
+<p><strong>路径规划算法</strong>：</p>
+<p>紧急情况下的快速规划：</p>
+<ul>
+<li>多项式紧急变道</li>
+<li>预计算紧急轨迹库</li>
+<li>基于采样的快速评估</li>
+</ul>
+<p><strong>AEB（自动紧急制动）集成</strong>：</p>
+<p>触发条件：</p>
+<ul>
+<li>TTC &lt; 阈值（通常0.6-1.2秒）</li>
+<li>规划器无可行解</li>
+<li>驾驶员未响应警告</li>
+</ul>
+<p>分级制动：</p>
+<ul>
+<li>预警：声光提示</li>
+<li>部分制动：-4 m/s²</li>
+<li>全力制动：-8 m/s²</li>
+</ul>
+<h2 id="_2">本章小结</h2>
+<p>决策、规划与控制是自动驾驶系统的核心，本章深入介绍了从高层决策到底层控制的完整技术链路。</p>
+<h3 id="_3">关键概念回顾</h3>
+<p><strong>分层架构</strong>：</p>
+<ul>
+<li>行为层：FSM、决策树、学习方法</li>
+<li>运动规划：图搜索、采样、优化</li>
+<li>轨迹优化：成本设计、约束处理</li>
+<li>车辆控制：横向、纵向、MPC</li>
+</ul>
+<p><strong>核心算法</strong>：</p>
+<ol>
+<li><strong>Hybrid A</strong>*：结合连续和离散的路径搜索</li>
+<li><strong>RRT</strong>*：渐进最优的采样规划</li>
+<li><strong>MPC</strong>：模型预测控制的实时优化</li>
+<li><strong>CBF</strong>：控制障碍函数的安全保证</li>
+</ol>
+<p><strong>关键公式</strong>：</p>
+<p>轨迹优化目标：</p>
+<div class="codehilite"><pre><span></span><code>J = ∫[L(x,u) + λ·g(x)]dt
+</code></pre></div>
+
+<p>MPC优化问题：</p>
+<div class="codehilite"><pre><span></span><code>min Σ||x_k - x_ref||²_Q + ||u_k||²_R
+s.t. x_{k+1} = f(x_k, u_k)
+</code></pre></div>
+
+<p>安全距离模型（RSS）：</p>
+<div class="codehilite"><pre><span></span><code>d_safe = v·τ + v²/(2a_brake)
+</code></pre></div>
+
+<h3 id="_4">工程实践要点</h3>
+<ol>
+<li>
+<p><strong>实时性保证</strong>：
+   - 分层规划降低计算复杂度
+   - 热启动和增量优化
+   - GPU并行加速</p>
+</li>
+<li>
+<p><strong>鲁棒性设计</strong>：
+   - 多层安全机制
+   - 模型不确定性处理
+   - 故障降级策略</p>
+</li>
+<li>
+<p><strong>性能调优</strong>：
+   - 场景自适应参数
+   - 在线学习和适应
+   - 多目标平衡</p>
+</li>
+</ol>
+<h3 id="_5">最新技术趋势</h3>
+<p><strong>2024-2025年关键进展</strong>：</p>
+<ul>
+<li>神经网络与优化结合的混合规划</li>
+<li>差分规划器的端到端学习</li>
+<li>基于Transformer的轨迹预测与规划</li>
+<li>强化学习在复杂场景决策的应用</li>
+</ul>
+<p><strong>开放挑战</strong>：</p>
+<ul>
+<li>极限工况下的安全保证</li>
+<li>社会性驾驶行为建模</li>
+<li>计算资源受限的实时优化</li>
+<li>可解释的学习型规划器</li>
+</ul>
+<h2 id="_6">练习题</h2>
+<h3 id="_7">基础题</h3>
+<p><strong>练习6.1：有限状态机设计</strong></p>
+<p>设计一个简单的高速公路驾驶FSM，包含车道保持、准备换道、执行换道三个状态。定义状态转换条件和相应的触发事件。</p>
+<p><em>提示：考虑速度差、安全间距、转向灯等因素</em></p>
+<details>
+<summary>参考答案</summary>
+<p>状态定义：</p>
+<ul>
+<li>LANE_KEEPING：车道保持</li>
+<li>PREPARE_LC：准备换道  </li>
+<li>EXECUTE_LC：执行换道</li>
+</ul>
+<p>转换条件：</p>
+<ul>
+<li>LANE_KEEPING → PREPARE_LC：</li>
+<li>前车速度 &lt; 自车期望速度 - 5 km/h</li>
+<li>跟车距离 &lt; 2秒时距</li>
+<li>
+<p>目标车道可用</p>
+</li>
+<li>
+<p>PREPARE_LC → EXECUTE_LC：</p>
+</li>
+<li>目标车道安全窗口 &gt; 4秒</li>
+<li>无碰撞风险</li>
+<li>
+<p>转向灯已开启 &gt; 1秒</p>
+</li>
+<li>
+<p>EXECUTE_LC → LANE_KEEPING：</p>
+</li>
+<li>车辆中心进入目标车道</li>
+<li>横向偏差 &lt; 0.2m</li>
+<li>
+<p>航向角偏差 &lt; 5°</p>
+</li>
+<li>
+<p>任意状态 → LANE_KEEPING（中止条件）：</p>
+</li>
+<li>检测到紧急情况</li>
+<li>目标车道突然被占用</li>
+<li>驾驶员接管</li>
+</ul>
+</details>
+<p><strong>练习6.2：Pure Pursuit控制器参数</strong></p>
+<p>车辆以20 m/s速度行驶，轴距L=2.7m，前视距离l_d=15m，前视点相对车辆航向角α=10°。计算所需的方向盘转角。</p>
+<p><em>提示：使用Pure Pursuit公式δ = arctan(2L·sin(α)/l_d)</em></p>
+<details>
+<summary>参考答案</summary>
+<p>给定参数：</p>
+<ul>
+<li>L = 2.7 m</li>
+<li>l_d = 15 m  </li>
+<li>α = 10° = 0.1745 rad</li>
+<li>v = 20 m/s</li>
+</ul>
+<p>计算：
+δ = arctan(2L·sin(α)/l_d)
+  = arctan(2 × 2.7 × sin(10°) / 15)
+  = arctan(2 × 2.7 × 0.1736 / 15)
+  = arctan(0.0625)
+  = 0.0624 rad
+  = 3.57°</p>
+<p>验证：前视距离是否合适
+推荐：l_d = k·v，其中k=0.5-1.5
+当前：l_d/v = 15/20 = 0.75 ✓ 合理范围内</p>
+<p>结论：需要3.57°的方向盘转角</p>
+</details>
+<p><strong>练习6.3：MPC预测时域选择</strong></p>
+<p>某城市自动驾驶车辆采用MPC控制，控制频率20Hz。如何选择预测时域N和控制时域M？分析不同选择的影响。</p>
+<p><em>提示：考虑计算复杂度、预测精度、系统响应</em></p>
+<details>
+<summary>参考答案</summary>
+<p>控制周期：Δt = 1/20 = 0.05s</p>
+<p>典型选择：</p>
+<ol>
+<li>
+<p><strong>短时域</strong>：N=20, M=5 (预测1秒，控制0.25秒)
+   - 优点：计算快，适合动态环境
+   - 缺点：缺乏长远规划能力</p>
+</li>
+<li>
+<p><strong>中时域</strong>：N=40, M=10 (预测2秒，控制0.5秒)
+   - 优点：平衡计算和性能
+   - 缺点：中等计算负载</p>
+</li>
+<li>
+<p><strong>长时域</strong>：N=60, M=15 (预测3秒，控制0.75秒)
+   - 优点：更好的预见性
+   - 缺点：计算量大，模型误差累积</p>
+</li>
+</ol>
+<p>影响分析：</p>
+<ul>
+<li>预测时域T_p = N×Δt：需覆盖主要动态（2-3秒）</li>
+<li>控制时域T_c = M×Δt：通常取T_p的1/3到1/4</li>
+<li>复杂度：O(N³)用于QP求解</li>
+<li>稳定性：N太小可能不稳定，太大误差累积</li>
+</ul>
+<p>推荐：城市场景N=30-40，高速场景N=40-60</p>
+</details>
+<h3 id="_8">挑战题</h3>
+<p><strong>练习6.4：轨迹优化成本函数设计</strong></p>
+<p>设计一个用于城市十字路口左转的轨迹优化成本函数。需要考虑：对向来车、行人、舒适性、交通效率。写出成本函数的数学表达式并解释各项权重的选择理由。</p>
+<p><em>提示：考虑安全性、舒适性、效率的权衡</em></p>
+<details>
+<summary>参考答案</summary>
+<p>成本函数设计：</p>
+<div class="codehilite"><pre><span></span><code>J = J_safety + J_comfort + J_efficiency + J_rules
+</code></pre></div>
+
+<p>详细展开：</p>
+<ol>
+<li><strong>安全成本</strong>（权重最高）：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>J_safety = w₁·Σexp(-d_i/σ) + w₂·Σ(1/TTC_j)²
+</code></pre></div>
+
+<ul>
+<li>d_i：到静态障碍物距离</li>
+<li>TTC_j：与动态物体的碰撞时间</li>
+<li>w₁=100, w₂=50（安全优先级最高）</li>
+<li>σ=2m（影响范围参数）</li>
+</ul>
+<ol start="2">
+<li><strong>舒适性成本</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>J_comfort = w₃·∫a²dt + w₄·∫j²dt + w₅·∫(v²κ)²dt
+</code></pre></div>
+
+<ul>
+<li>a：加速度，j：加加速度，κ：曲率</li>
+<li>w₃=1, w₄=0.1, w₅=2</li>
+<li>左转时横向加速度更重要</li>
+</ul>
+<ol start="3">
+<li><strong>效率成本</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>J_efficiency = w₆·T + w₇·∫(v-v_ref)²dt
+</code></pre></div>
+
+<ul>
+<li>T：总时间</li>
+<li>v_ref：期望速度(考虑路口限速)</li>
+<li>w₆=5, w₇=0.5</li>
+</ul>
+<ol start="4">
+<li><strong>规则成本</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="n">J_rules</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">w₈</span><span class="err">·</span><span class="n">P_lane</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">w₉</span><span class="err">·</span><span class="n">P_signal</span>
+</code></pre></div>
+
+<ul>
+<li>P_lane：车道线违反惩罚</li>
+<li>P_signal：信号灯违反惩罚（硬约束）</li>
+<li>w₈=20, w₉=∞（不可违反）</li>
+</ul>
+<p>权重选择理由：</p>
+<ul>
+<li>安全 &gt;&gt; 规则 &gt; 舒适 &gt; 效率</li>
+<li>左转特殊性：增大横向加速度权重</li>
+<li>动态调整：根据交通密度调整效率权重</li>
+</ul>
+<p>实施考虑：</p>
+<ul>
+<li>对向来车：通过TTC和间隙接受模型</li>
+<li>行人：增大安全距离（d_ped &gt; 3m）</li>
+<li>分阶段优化：先优化进入路口，再优化转弯</li>
+</ul>
+</details>
+<p><strong>练习6.5：紧急避障决策</strong></p>
+<p>车辆以80 km/h行驶，突然发现前方40m处有静止障碍物。路面摩擦系数μ=0.7，车道宽度3.5m。请分析紧急制动vs紧急转向的决策，并给出最优避障策略。</p>
+<p><em>提示：计算制动距离和转向所需横向位移</em></p>
+<details>
+<summary>参考答案</summary>
+<p>初始条件：</p>
+<ul>
+<li>v₀ = 80 km/h = 22.2 m/s</li>
+<li>距离 = 40 m</li>
+<li>μ = 0.7</li>
+<li>车道宽度 = 3.5 m</li>
+</ul>
+<ol>
+<li><strong>紧急制动分析</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>最大减速度：a_max = μ·g = 0.7 × 9.8 = 6.86 m/s²
+制动距离：d_brake = v₀²/(2a_max) = 22.2²/(2×6.86) = 35.9 m
+</code></pre></div>
+
+<p>结论：制动距离 &lt; 40m，纯制动可避免碰撞 ✓</p>
+<ol start="2">
+<li><strong>紧急转向分析</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>最大横向加速度：a_y_max = μ·g = 6.86 m/s²
+转向半径：R = v₀²/a_y_max = 22.2²/6.86 = 71.9 m
+横向位移3.5m所需纵向距离：
+使用几何关系：x = √(2Ry) = √(2×71.9×3.5) = 22.4 m
+</code></pre></div>
+
+<p>结论：22.4m &lt; 40m，转向也可避免碰撞 ✓</p>
+<ol start="3">
+<li><strong>最优策略选择</strong>：</li>
+</ol>
+<p>考虑因素：</p>
+<ul>
+<li>制动成功率：95%（简单可靠）</li>
+<li>转向成功率：80%（需要精确控制）</li>
+<li>次生事故风险：制动&lt;转向</li>
+<li>路面不确定性影响：制动更鲁棒</li>
+</ul>
+<p><strong>推荐策略</strong>：</p>
+<ol>
+<li>首选：紧急制动（更安全可靠）</li>
+<li>如制动不足：制动+转向组合</li>
+<li>具体实施：
+   - 0-20m：最大制动
+   - 20-30m：评估效果
+   - 30-40m：必要时轻微转向辅助</li>
+</ol>
+<p>安全裕度分析：</p>
+<ul>
+<li>制动裕度：(40-35.9)/40 = 10.3%</li>
+<li>考虑反应时间0.5s：实际裕度降低</li>
+<li>建议：立即执行制动，持续评估</li>
+</ul>
+</details>
+<p><strong>练习6.6：MPC实时性优化</strong></p>
+<p>某自动驾驶系统的MPC控制器在复杂场景下求解时间达到80ms，超过50ms的实时性要求。请提出至少三种优化方案，并分析各方案的优缺点。</p>
+<p><em>提示：考虑算法、实现、硬件多个层面</em></p>
+<details>
+<summary>参考答案</summary>
+<p>当前问题：求解时间80ms &gt; 要求50ms</p>
+<p><strong>方案1：算法层优化</strong></p>
+<ol>
+<li>
+<p>减少预测时域：
+   - N=40→30, M=10→8
+   - 优点：计算量降低约40%
+   - 缺点：预测能力下降</p>
+</li>
+<li>
+<p>简化车辆模型：
+   - 双轨→单轨→运动学模型
+   - 优点：状态维度减少
+   - 缺点：高速精度下降</p>
+</li>
+<li>
+<p>热启动优化：
+   - 使用上一时刻解移位作为初值
+   - 优点：迭代次数减少50%
+   - 缺点：场景突变时效果差</p>
+</li>
+</ol>
+<p><strong>方案2：实现层优化</strong></p>
+<ol>
+<li>
+<p>代码生成：
+   - 使用ACADO/CasADi生成C代码
+   - 优点：效率提升3-5倍
+   - 缺点：灵活性降低</p>
+</li>
+<li>
+<p>稀疏矩阵优化：
+   - 利用问题结构稀疏性
+   - 优点：内存和计算都优化
+   - 缺点：实现复杂</p>
+</li>
+<li>
+<p>早停策略：
+   - 次优解满足要求即停止
+   - 优点：最坏情况有保证
+   - 缺点：性能略有损失</p>
+</li>
+</ol>
+<p><strong>方案3：系统层优化</strong></p>
+<ol>
+<li>
+<p>分层MPC：
+   - 路径层5Hz + 速度层20Hz
+   - 优点：整体计算量降低
+   - 缺点：解耦可能次优</p>
+</li>
+<li>
+<p>显式MPC：
+   - 离线计算，在线查表
+   - 优点：在线计算&lt;1ms
+   - 缺点：离线计算量巨大，存储需求高</p>
+</li>
+<li>
+<p>GPU并行化：
+   - CUDA实现矩阵运算
+   - 优点：大幅加速
+   - 缺点：功耗增加，部署复杂</p>
+</li>
+</ol>
+<p><strong>推荐组合方案</strong>：</p>
+<ol>
+<li>短期：热启动 + 早停（可立即实施）</li>
+<li>中期：代码生成 + 稀疏优化</li>
+<li>长期：分层架构 + GPU加速</li>
+</ol>
+<p>预期效果：</p>
+<ul>
+<li>热启动：80ms → 60ms</li>
+<li>代码生成：60ms → 40ms  </li>
+<li>组合优化：&lt; 40ms ✓</li>
+</ul>
+<p>验证方法：</p>
+<ul>
+<li>硬件在环(HIL)测试</li>
+<li>蒙特卡洛场景验证</li>
+<li>最坏情况分析</li>
+</ul>
+</details>
+<p><strong>练习6.7：多智能体交互决策</strong></p>
+<p>在无保护左转场景中，需要穿越对向车流。对向有3辆车以不同速度接近，如何建模这个决策问题？设计一个基于博弈论的解决方案。</p>
+<p><em>提示：考虑不同驾驶员的驾驶风格和意图</em></p>
+<details>
+<summary>参考答案</summary>
+<p><strong>问题建模</strong>：</p>
+<p>场景参数：</p>
+<ul>
+<li>自车：准备左转</li>
+<li>对向车1：距离50m，速度15m/s，激进型</li>
+<li>对向车2：距离80m，速度12m/s，正常型  </li>
+<li>对向车3：距离120m，速度10m/s，保守型</li>
+</ul>
+<p><strong>博弈论框架</strong>：</p>
+<ol>
+<li>
+<p><strong>玩家定义</strong>：
+   - 自车：策略空间{等待, 缓慢通过, 快速通过}
+   - 对向车i：策略空间{保持速度, 减速让行, 加速通过}</p>
+</li>
+<li>
+<p><strong>收益函数设计</strong>：</p>
+</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>U_ego = -w₁·T_wait - w₂·Risk - w₃·Discomfort
+U_other = -w₄·T_delay - w₅·Brake - w₆·Risk
+</code></pre></div>
+
+<ol start="3">
+<li><strong>驾驶风格建模（SVO角度）</strong>：
+   - 激进型：θ=15°（利己）
+   - 正常型：θ=30°（平衡）
+   - 保守型：θ=45°（利他）</li>
+</ol>
+<p><strong>求解方法</strong>：</p>
+<ol>
+<li><strong>Level-k推理</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>Level-0: 随机行为
+Level-1: 假设他人Level-0
+Level-2: 假设他人Level-1
+自车采用Level-2推理
+</code></pre></div>
+
+<ol start="2">
+<li><strong>顺序博弈求解</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="k">for</span> <span class="n">each</span> <span class="n">gap</span> <span class="ow">in</span> <span class="n">gaps</span><span class="p">:</span>
+    <span class="n">p_yield</span> <span class="o">=</span> <span class="n">compute_yield_probability</span><span class="p">(</span><span class="n">gap</span><span class="p">,</span> <span class="n">driver_type</span><span class="p">)</span>
+    <span class="n">expected_utility</span> <span class="o">=</span> <span class="n">p_yield</span> <span class="o">*</span> <span class="n">U_pass</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span><span class="o">-</span><span class="n">p_yield</span><span class="p">)</span> <span class="o">*</span> <span class="n">U_wait</span>
+    <span class="k">if</span> <span class="n">expected_utility</span> <span class="o">&gt;</span> <span class="n">threshold</span><span class="p">:</span>
+        <span class="n">select_gap</span><span class="p">(</span><span class="n">gap</span><span class="p">)</span>
+</code></pre></div>
+
+<ol start="3">
+<li><strong>意图识别更新</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>P(intent|observation) ∝ P(observation|intent) × P(intent)
+</code></pre></div>
+
+<p><strong>决策算法</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="mf">1.</span><span class="w"> </span><span class="n">初始化驾驶风格先验</span>
+<span class="mf">2.</span><span class="w"> </span><span class="n">观察对向车行为3秒</span>
+<span class="mf">3.</span><span class="w"> </span><span class="n">更新驾驶风格后验概率</span>
+<span class="mf">4.</span><span class="w"> </span><span class="n">计算每个间隙的通过概率</span><span class="err">：</span>
+<span class="w">   </span><span class="o">-</span><span class="w"> </span><span class="n">Gap1</span><span class="p">(</span><span class="n">车1</span><span class="o">-</span><span class="n">车2</span><span class="p">):</span><span class="w"> </span><span class="n">P</span><span class="o">=</span><span class="mf">0.3</span><span class="w"> </span><span class="p">(</span><span class="n">太小</span><span class="p">)</span>
+<span class="w">   </span><span class="o">-</span><span class="w"> </span><span class="n">Gap2</span><span class="p">(</span><span class="n">车2</span><span class="o">-</span><span class="n">车3</span><span class="p">):</span><span class="w"> </span><span class="n">P</span><span class="o">=</span><span class="mf">0.7</span><span class="w"> </span><span class="p">(</span><span class="n">可行</span><span class="p">)</span>
+<span class="w">   </span><span class="o">-</span><span class="w"> </span><span class="n">Gap3</span><span class="p">(</span><span class="n">车3后</span><span class="p">):</span><span class="w"> </span><span class="n">P</span><span class="o">=</span><span class="mf">0.9</span><span class="w"> </span><span class="p">(</span><span class="n">安全</span><span class="p">)</span>
+<span class="mf">5.</span><span class="w"> </span><span class="n">选择期望效用最大的间隙</span>
+<span class="mf">6.</span><span class="w"> </span><span class="n">执行时持续监控和调整</span>
+</code></pre></div>
+
+<p><strong>实施细节</strong>：</p>
+<p>安全约束：</p>
+<ul>
+<li>最小间隙时间 &gt; 4秒</li>
+<li>最大加速度 &lt; 2.5m/s²</li>
+<li>碰撞概率 &lt; 0.001</li>
+</ul>
+<p>适应性调整：</p>
+<ul>
+<li>根据对向车反应更新模型</li>
+<li>保守初始化，逐步学习</li>
+<li>紧急中止机制</li>
+</ul>
+<p>结论：选择Gap2，缓慢通过，同时准备应对车2可能的加速</p>
+</details>
+<h2 id="gotchas">常见陷阱与错误（Gotchas）</h2>
+<h3 id="1">1. 决策层设计陷阱</h3>
+<p><strong>问题</strong>：FSM状态爆炸</p>
+<ul>
+<li>错误：为每个场景创建新状态</li>
+<li>正确：使用分层FSM和参数化条件</li>
+</ul>
+<p><strong>问题</strong>：决策振荡</p>
+<ul>
+<li>错误：状态转换条件设置过于敏感</li>
+<li>正确：引入迟滞和时间过滤</li>
+</ul>
+<h3 id="2">2. 规划算法陷阱</h3>
+<p><strong>问题</strong>：局部最优</p>
+<ul>
+<li>错误：过度依赖局部搜索</li>
+<li>正确：结合全局规划和局部优化</li>
+</ul>
+<p><strong>问题</strong>：动态障碍物处理</p>
+<ul>
+<li>错误：静态规划+简单避障</li>
+<li>正确：时空联合规划或预测轨迹考虑</li>
+</ul>
+<h3 id="3">3. 轨迹优化陷阱</h3>
+<p><strong>问题</strong>：数值不稳定</p>
+<ul>
+<li>错误：约束过紧或初值太差</li>
+<li>正确：约束松弛和多阶段优化</li>
+</ul>
+<p><strong>问题</strong>：实时性不足</p>
+<ul>
+<li>错误：每帧完全重新求解</li>
+<li>正确：增量优化和热启动</li>
+</ul>
+<h3 id="4">4. 控制器设计陷阱</h3>
+<p><strong>问题</strong>：模型失配</p>
+<ul>
+<li>错误：低速模型用于高速</li>
+<li>正确：增益调度或切换控制</li>
+</ul>
+<p><strong>问题</strong>：延迟补偿不足</p>
+<ul>
+<li>错误：忽略执行器和通信延迟</li>
+<li>正确：预测补偿和鲁棒设计</li>
+</ul>
+<h3 id="5">5. 安全性陷阱</h3>
+<p><strong>问题</strong>：安全验证不充分</p>
+<ul>
+<li>错误：只测试正常场景</li>
+<li>正确：极限工况和故障注入测试</li>
+</ul>
+<p><strong>问题</strong>：过度保守</p>
+<ul>
+<li>错误：安全裕度设置过大</li>
+<li>正确：动态调整和风险评估</li>
+</ul>
+<h3 id="_9">调试技巧</h3>
+<ol>
+<li>
+<p><strong>可视化工具</strong>：
+   - 实时显示规划轨迹
+   - 成本函数各项贡献
+   - 约束满足情况</p>
+</li>
+<li>
+<p><strong>日志分析</strong>：
+   - 记录决策过程
+   - 优化迭代历史
+   - 控制误差统计</p>
+</li>
+<li>
+<p><strong>仿真验证</strong>：
+   - 单元测试各模块
+   - 集成测试完整流程
+   - 蒙特卡洛随机测试</p>
+</li>
+<li>
+<p><strong>性能分析</strong>：
+   - 计算时间分解
+   - 内存使用追踪
+   - 瓶颈识别优化</p>
+</li>
+</ol>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter5.html" class="nav-link prev">← 第5章：预测与路径规划</a><a href="chapter7.html" class="nav-link next">第7章：基于强化学习的规划与控制 →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

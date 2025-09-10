@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>自动驾驶系统工程教程</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item active" >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">自动驾驶系统工程教程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第1章：自动驾驶导论</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第2章：自动驾驶车辆定位</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第3章：自动驾驶感知系统</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第4章：深度学习在自动驾驶感知中的应用</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第5章：预测与路径规划</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第6章：决策、规划与控制</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第7章：基于强化学习的规划与控制</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第8章：自动驾驶客户端系统</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第9章：自动驾驶云平台</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第10章：复杂交通环境下的末端配送车辆</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第11章：端到端自动驾驶</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter12.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第12章：Vision-Language-Action (VLA) 模型在自动驾驶中的应用</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter13.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第13章：基于Transformer的感知系统</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter14.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第14章：具身智能与自动驾驶</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="_1">自动驾驶系统工程教程</h1>
+<h2 id="_2">课程简介</h2>
+<p>本教程面向资深工程师和AI科学家，全面介绍自动驾驶系统的核心技术、最新进展和工程实践。课程重点关注2023-2025年的突破性技术，包括端到端学习、基于Transformer的感知系统、以及Vision-Language-Action (VLA)模型在自动驾驶中的应用。</p>
+<h2 id="_3">学习目标</h2>
+<p>完成本教程后，您将能够：</p>
+<ul>
+<li>深入理解自动驾驶系统的完整技术栈</li>
+<li>掌握最新的深度学习方法在自动驾驶中的应用</li>
+<li>理解端到端学习架构的设计原则和权衡</li>
+<li>评估和设计基于Transformer的感知系统</li>
+<li>理解VLA模型（如Wayve LINGO-2, DriveVLM）的架构和应用</li>
+<li>设计和优化自动驾驶的云端和边缘计算系统</li>
+</ul>
+<h2 id="_4">先修要求</h2>
+<ul>
+<li>深度学习基础（CNN, RNN, Transformer架构）</li>
+<li>计算机视觉和信号处理基础</li>
+<li>控制理论基础知识</li>
+<li>概率论与统计学</li>
+<li>C++/Python编程经验</li>
+<li>ROS或类似中间件使用经验</li>
+</ul>
+<h2 id="_5">课程章节</h2>
+<h3 id="1"><a href="chapter1.html">第1章：自动驾驶导论</a></h3>
+<p><strong>核心内容</strong>：自动驾驶的历史演进、SAE级别定义、技术栈概览、产业现状与挑战</p>
+<p><strong>关键技术</strong>：</p>
+<ul>
+<li>传统模块化架构 vs 端到端架构</li>
+<li>感知-预测-规划 pipeline</li>
+<li>最新趋势：Foundation Models在自动驾驶中的应用</li>
+</ul>
+<p><strong>学习要点</strong>：理解自动驾驶系统的复杂性和各子系统的相互依赖关系</p>
+<hr />
+<h3 id="2"><a href="chapter2.html">第2章：自动驾驶车辆定位</a></h3>
+<p><strong>核心内容</strong>：高精度定位技术、多传感器融合、SLAM算法、地图匹配</p>
+<p><strong>关键技术</strong>：</p>
+<ul>
+<li>GNSS/INS组合导航</li>
+<li>激光SLAM与视觉SLAM</li>
+<li>神经隐式表示（NeRF）在定位中的应用</li>
+<li>众包地图更新机制</li>
+</ul>
+<p><strong>学习要点</strong>：理解厘米级定位的实现方法和各种定位技术的优缺点</p>
+<hr />
+<h3 id="3"><a href="chapter3.html">第3章：自动驾驶感知系统</a></h3>
+<p><strong>核心内容</strong>：多模态感知、3D目标检测、语义分割、传感器融合策略</p>
+<p><strong>关键技术</strong>：</p>
+<ul>
+<li>Camera、LiDAR、Radar、4D毫米波雷达</li>
+<li>BEV (Bird's Eye View) 统一表示</li>
+<li>早期融合 vs 后期融合</li>
+<li>时序融合与跟踪</li>
+</ul>
+<p><strong>学习要点</strong>：掌握多传感器融合的设计原则和BEV感知的最新进展</p>
+<hr />
+<h3 id="4"><a href="chapter4.html">第4章：深度学习在自动驾驶感知中的应用</a></h3>
+<p><strong>核心内容</strong>：Transformer架构、自监督学习、域适应、小样本学习</p>
+<p><strong>关键技术</strong>：</p>
+<ul>
+<li>Vision Transformer (ViT) 及其变体</li>
+<li>DETR系列检测器</li>
+<li>BEVFormer、BEVDet等BEV感知网络</li>
+<li>Occupancy Network与体素表示</li>
+<li>CLIP/DINO等预训练模型的迁移</li>
+</ul>
+<p><strong>学习要点</strong>：理解Transformer如何革新自动驾驶感知，掌握自监督预训练策略</p>
+<hr />
+<h3 id="5"><a href="chapter5.html">第5章：预测与路径规划</a></h3>
+<p><strong>核心内容</strong>：行为预测、轨迹生成、地图表示、路径搜索</p>
+<p><strong>关键技术</strong>：</p>
+<ul>
+<li>基于图神经网络的交互建模</li>
+<li>Transformer用于多智能体轨迹预测</li>
+<li>向量化地图表示</li>
+<li>概率轨迹预测与多模态输出</li>
+</ul>
+<p><strong>学习要点</strong>：理解预测不确定性的建模和多智能体交互的复杂性</p>
+<hr />
+<h3 id="6"><a href="chapter6.html">第6章：决策、规划与控制</a></h3>
+<p><strong>核心内容</strong>：行为决策、运动规划、轨迹优化、车辆控制</p>
+<p><strong>关键技术</strong>：</p>
+<ul>
+<li>基于优化的规划方法</li>
+<li>采样基础规划器</li>
+<li>Model Predictive Control (MPC)</li>
+<li>安全性约束与舒适性指标</li>
+</ul>
+<p><strong>学习要点</strong>：掌握从高层决策到底层控制的完整链路</p>
+<hr />
+<h3 id="7"><a href="chapter7.html">第7章：基于强化学习的规划与控制</a></h3>
+<p><strong>核心内容</strong>：深度强化学习、模仿学习、逆强化学习、安全强化学习</p>
+<p><strong>关键技术</strong>：</p>
+<ul>
+<li>端到端驾驶策略学习</li>
+<li>World Models与想象力规划</li>
+<li>Offline RL与数据驱动方法</li>
+<li>基于Transformer的决策模型（Decision Transformer）</li>
+</ul>
+<p><strong>学习要点</strong>：理解RL在自动驾驶中的机遇与挑战，特别是安全性保证</p>
+<hr />
+<h3 id="8"><a href="chapter8.html">第8章：自动驾驶客户端系统</a></h3>
+<p><strong>核心内容</strong>：车载计算平台、实时操作系统、中间件架构、功能安全</p>
+<p><strong>关键技术</strong>：</p>
+<ul>
+<li>异构计算架构（GPU/NPU/DSP）</li>
+<li>AUTOSAR与ROS2</li>
+<li>确定性调度与实时性保证</li>
+<li>ISO 26262功能安全标准</li>
+</ul>
+<p><strong>学习要点</strong>：理解车载系统的资源约束和安全性要求</p>
+<hr />
+<h3 id="9"><a href="chapter9.html">第9章：自动驾驶云平台</a></h3>
+<p><strong>核心内容</strong>：数据管理、仿真平台、模型训练、OTA更新</p>
+<p><strong>关键技术</strong>：</p>
+<ul>
+<li>大规模数据标注与管理</li>
+<li>场景生成与仿真验证</li>
+<li>分布式训练基础设施</li>
+<li>持续集成与部署（CI/CD）</li>
+</ul>
+<p><strong>学习要点</strong>：掌握数据驱动开发流程和大规模机器学习系统</p>
+<hr />
+<h3 id="10"><a href="chapter10.html">第10章：复杂交通环境下的末端配送车辆</a></h3>
+<p><strong>核心内容</strong>：低速自动驾驶、末端配送场景、人机交互、社会接受度</p>
+<p><strong>关键技术</strong>：</p>
+<ul>
+<li>非结构化环境感知</li>
+<li>行人意图理解</li>
+<li>自然语言交互</li>
+<li>远程监控与接管</li>
+</ul>
+<p><strong>学习要点</strong>：理解末端配送的独特挑战和商业化路径</p>
+<hr />
+<h3 id="11"><a href="chapter11.html">第11章：端到端自动驾驶</a></h3>
+<p><strong>核心内容</strong>：端到端学习架构、模块化vs端到端的权衡、可解释性与安全性</p>
+<p><strong>关键技术</strong>：</p>
+<ul>
+<li>UniAD：统一的自动驾驶算法框架</li>
+<li>Tesla FSD v12：纯视觉端到端神经网络</li>
+<li>Wayve LINGO系列：视觉-语言-动作的驾驶模型</li>
+<li>隐式vs显式中间表示</li>
+<li>端到端系统的验证与测试</li>
+</ul>
+<p><strong>学习要点</strong>：理解端到端架构的优势与挑战，掌握从感知到控制的直接映射方法</p>
+<hr />
+<h3 id="12vision-language-action-vla"><a href="chapter12.html">第12章：Vision-Language-Action (VLA) 模型</a></h3>
+<p><strong>核心内容</strong>：多模态基础模型、自然语言指令驾驶、场景理解与推理</p>
+<p><strong>关键技术</strong>：</p>
+<ul>
+<li>Wayve LINGO-2：语言增强的驾驶模型</li>
+<li>DriveVLM：视觉语言驾驶智能体</li>
+<li>DriveLM：基于大语言模型的驾驶决策</li>
+<li>RT-2/RT-X：机器人Transformer的驾驶迁移</li>
+<li>Chain-of-Thought驾驶推理</li>
+</ul>
+<p><strong>学习要点</strong>：掌握如何将大语言模型能力迁移到自动驾驶，理解多模态融合的新范式</p>
+<hr />
+<h3 id="13transformer"><a href="chapter13.html">第13章：基于Transformer的感知系统</a></h3>
+<p><strong>核心内容</strong>：注意力机制在3D感知中的应用、时序建模、计算效率优化</p>
+<p><strong>关键技术</strong>：</p>
+<ul>
+<li>BEVFormer：时空Transformer的BEV感知</li>
+<li>DETR3D/PETR：基于查询的3D检测</li>
+<li>StreamPETR：流式感知与长时序建模</li>
+<li>Flash Attention在车载部署</li>
+<li>Sparse Transformer与高效推理</li>
+</ul>
+<p><strong>学习要点</strong>：理解Transformer如何统一感知任务，掌握注意力机制在3D空间的应用</p>
+<hr />
+<h3 id="14"><a href="chapter14.html">第14章：具身智能与自动驾驶</a></h3>
+<p><strong>核心内容</strong>：具身智能理论、世界模型、主动感知、环境交互与适应</p>
+<p><strong>关键技术</strong>：</p>
+<ul>
+<li>世界模型（World Models）与内部仿真</li>
+<li>基于好奇心的主动探索</li>
+<li>多模态感知-行动循环</li>
+<li>通用具身智能向驾驶任务的迁移</li>
+<li>机器人学习算法在自动驾驶的应用（BC, GAIL, IQL）</li>
+<li>物理常识推理与因果理解</li>
+</ul>
+<p><strong>学习要点</strong>：理解自动驾驶作为具身AI任务的本质，掌握从通用具身智能到特定驾驶任务的知识迁移</p>
+<h2 id="_6">推荐资源</h2>
+<h3 id="_7">论文集</h3>
+<ul>
+<li>CVPR/ICCV/ECCV 自动驾驶专题</li>
+<li>NeurIPS/ICML 机器学习在自动驾驶中的应用</li>
+<li>IEEE IV/ITSC 智能交通系统会议</li>
+</ul>
+<h3 id="_8">开源项目</h3>
+<ul>
+<li><strong>OpenPilot</strong>: 开源L2级自动驾驶系统</li>
+<li><strong>Autoware</strong>: ROS基础的自动驾驶软件栈</li>
+<li><strong>CARLA</strong>: 自动驾驶仿真平台</li>
+<li><strong>nuScenes/Waymo Open Dataset</strong>: 大规模自动驾驶数据集</li>
+</ul>
+<h3 id="_9">技术博客</h3>
+<ul>
+<li>Wayve技术博客</li>
+<li>Tesla AI Day技术分享</li>
+<li>Waymo研究博客</li>
+<li>各大自动驾驶公司技术博客</li>
+</ul>
+<h2 id="_10">学习建议</h2>
+<ol>
+<li><strong>理论与实践结合</strong>：每章的练习题设计了理论推导和实际问题解决</li>
+<li><strong>关注最新进展</strong>：定期阅读顶会论文和工业界技术报告</li>
+<li><strong>系统思维</strong>：理解各模块间的依赖和权衡</li>
+<li><strong>安全第一</strong>：始终将安全性作为设计的首要考虑</li>
+</ol>
+<h2 id="_11">评估方式</h2>
+<p>每章包含6-8道练习题：</p>
+<ul>
+<li>基础题（50%）：检验对核心概念的理解</li>
+<li>挑战题（50%）：开放性问题，培养批判性思维</li>
+</ul>
+<p>所有答案提供详细解析，帮助深入理解技术原理。</p>
+<h2 id="_12">章节导航</h2>
+<p><strong>基础篇（第1-6章）</strong>：自动驾驶核心技术栈
+<strong>进阶篇（第7-10章）</strong>：高级算法与系统设计
+<strong>前沿篇（第11-14章）</strong>：最新技术突破与未来趋势</p>
+<hr />
+<p><em>本教程持续更新中，反映自动驾驶领域的最新进展。</em></p>
+<p><strong>开始学习</strong>: <a href="chapter1.html">第1章：自动驾驶导论</a> →</p>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter1.html" class="nav-link next">第1章：自动驾驶导论 →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

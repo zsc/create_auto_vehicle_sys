@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>第4章：深度学习在自动驾驶感知中的应用</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">自动驾驶系统工程教程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第1章：自动驾驶导论</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第2章：自动驾驶车辆定位</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第3章：自动驾驶感知系统</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第4章：深度学习在自动驾驶感知中的应用</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第5章：预测与路径规划</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第6章：决策、规划与控制</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第7章：基于强化学习的规划与控制</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第8章：自动驾驶客户端系统</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第9章：自动驾驶云平台</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第10章：复杂交通环境下的末端配送车辆</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第11章：端到端自动驾驶</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter12.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第12章：Vision-Language-Action (VLA) 模型在自动驾驶中的应用</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter13.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第13章：基于Transformer的感知系统</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter14.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第14章：具身智能与自动驾驶</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="4">第4章：深度学习在自动驾驶感知中的应用</h1>
+<p>深度学习技术，特别是Transformer架构的出现，正在彻底改变自动驾驶感知系统的设计范式。从2020年Vision Transformer (ViT)的提出，到2023-2024年各种BEV统一感知架构的成熟，深度学习不仅提升了感知精度，更重要的是提供了端到端优化的可能性。本章将深入探讨这些革命性技术如何解决传统计算机视觉方法的局限性，实现更鲁棒、更通用的自动驾驶感知。</p>
+<h2 id="41-vision-transformer">4.1 Vision Transformer及其变体</h2>
+<h3 id="411-vit">4.1.1 ViT原理与自动驾驶适配</h3>
+<p>Vision Transformer打破了卷积神经网络(CNN)在视觉任务中的垄断地位。其核心思想是将图像划分为固定大小的patch序列，通过自注意力机制建模全局依赖关系。</p>
+<div class="codehilite"><pre><span></span><code><span class="n">输入图像</span><span class="w"> </span><span class="p">(</span><span class="n">H</span><span class="err">×</span><span class="n">W</span><span class="err">×</span><span class="mi">3</span><span class="p">)</span>
+<span class="w">    </span><span class="err">↓</span>
+<span class="n">Patch划分</span><span class="w"> </span><span class="p">(</span><span class="n">N个16</span><span class="err">×</span><span class="mi">16</span><span class="w"> </span><span class="n">patches</span><span class="p">)</span>
+<span class="w">    </span><span class="err">↓</span>
+<span class="n">线性投影</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">位置编码</span>
+<span class="w">    </span><span class="err">↓</span>
+<span class="o">[</span><span class="n">CLS</span><span class="o">]</span><span class="w"> </span><span class="n">token</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">Patch</span><span class="w"> </span><span class="n">tokens</span>
+<span class="w">    </span><span class="err">↓</span>
+<span class="n">L层</span><span class="w"> </span><span class="n">Transformer</span><span class="w"> </span><span class="n">Encoder</span>
+<span class="w">    </span><span class="err">↓</span>
+<span class="n">特征表示</span>
+</code></pre></div>
+
+<p><strong>自动驾驶场景的特殊考虑</strong>：</p>
+<ol>
+<li>
+<p><strong>多分辨率需求</strong>：远处小目标vs近处大目标
+   - Rule of thumb: 使用金字塔结构，远处区域用小patch(8×8)，近处用大patch(32×32)</p>
+</li>
+<li>
+<p><strong>计算资源约束</strong>：车载平台算力有限
+   - Rule of thumb: Token数量控制在1000以内，使用稀疏注意力减少复杂度</p>
+</li>
+<li>
+<p><strong>时序连续性</strong>：利用帧间相关性
+   - Rule of thumb: 复用前帧70%的token计算，仅更新变化区域</p>
+</li>
+</ol>
+<h3 id="412-swin-transformer">4.1.2 Swin Transformer与多尺度特征</h3>
+<p>Swin Transformer通过移动窗口机制解决了ViT的计算复杂度问题，特别适合自动驾驶的多尺度检测需求。</p>
+<div class="codehilite"><pre><span></span><code>Stage 1: 4×4 patch, C维特征
+    ↓ (Patch Merging)
+Stage 2: 8×8 patch, 2C维特征
+    ↓ (Patch Merging)
+Stage 3: 16×16 patch, 4C维特征
+    ↓ (Patch Merging)
+Stage 4: 32×32 patch, 8C维特征
+</code></pre></div>
+
+<p><strong>关键创新</strong>：</p>
+<ul>
+<li><strong>窗口内自注意力</strong>：将注意力限制在M×M窗口内，复杂度从O(N²)降至O(N)</li>
+<li><strong>移动窗口</strong>：通过窗口偏移实现跨窗口信息交互</li>
+<li><strong>相对位置编码</strong>：更好地建模空间关系</li>
+</ul>
+<p><strong>性能指标</strong> (基于nuScenes数据集)：</p>
+<ul>
+<li>Swin-T: 81.2% mAP, 42 FPS</li>
+<li>Swin-B: 84.5% mAP, 28 FPS</li>
+<li>ResNet-101基线: 76.3% mAP, 35 FPS</li>
+</ul>
+<h3 id="413">4.1.3 计算效率优化策略</h3>
+<ol>
+<li>
+<p><strong>Flash Attention</strong>
+- 内存访问优化：块级计算减少HBM访问
+- 加速比：标准注意力的2-4倍
+- Rule of thumb: 序列长度&gt;1024时效果显著</p>
+</li>
+<li>
+<p><strong>Token Pruning</strong>
+- 动态丢弃低重要性token
+- 保持性能下降&lt;1%的前提下减少30-50% tokens
+- Rule of thumb: 保留注意力分数top-70%的tokens</p>
+</li>
+<li>
+<p><strong>Knowledge Distillation</strong>
+- 大模型指导小模型训练
+- 典型配置：Swin-B (teacher) → Swin-T (student)
+- 性能保持95%，速度提升3倍</p>
+</li>
+</ol>
+<h2 id="42-detr">4.2 DETR系列检测器</h2>
+<h3 id="421">4.2.1 端到端目标检测范式</h3>
+<p>DETR (DEtection TRansformer)消除了传统检测器的手工设计组件(NMS、anchor等)，实现真正的端到端训练。</p>
+<div class="codehilite"><pre><span></span><code>CNN Backbone
+    ↓
+Transformer Encoder (全局特征建模)
+    ↓
+Object Queries (可学习的检测槽位)
+    ↓
+Transformer Decoder (查询-特征交互)
+    ↓
+预测头 (类别 + 边界框)
+</code></pre></div>
+
+<p><strong>核心机制</strong>：</p>
+<ul>
+<li><strong>二分图匹配</strong>：使用匈牙利算法进行预测与真值的最优匹配</li>
+<li><strong>Set-based Loss</strong>：无需NMS的集合预测损失</li>
+</ul>
+<p><strong>优势与挑战</strong>：</p>
+<ul>
+<li>✓ 无需anchor设计和NMS后处理</li>
+<li>✓ 全局推理能力强</li>
+<li>✗ 收敛速度慢(需要500 epochs vs YOLO的100 epochs)</li>
+<li>✗ 小目标检测性能较弱</li>
+</ul>
+<h3 id="422-detr3d3d">4.2.2 DETR3D：3D空间的查询机制</h3>
+<p>DETR3D将DETR扩展到3D检测，通过3D空间的object queries直接预测3D边界框。</p>
+<p><strong>关键创新</strong>：</p>
+<ol>
+<li><strong>3D Reference Points</strong>：每个query关联一个3D空间位置</li>
+<li><strong>多视图特征采样</strong>：将3D点投影到多个相机视图</li>
+<li><strong>3D位置编码</strong>：编码深度和3D空间关系</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="mf">3</span><span class="n">D</span><span class="w"> </span><span class="n">Object</span><span class="w"> </span><span class="n">Query</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">,</span><span class="n">z</span><span class="p">)</span>
+<span class="w">    </span><span class="err">↓</span>
+<span class="n">投影到多视图</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="mf">2</span><span class="n">D特征采样</span>
+<span class="w">    </span><span class="err">↓</span>
+<span class="n">特征聚合</span><span class="w"> </span><span class="p">(</span><span class="n">加权平均或注意力</span><span class="p">)</span>
+<span class="w">    </span><span class="err">↓</span>
+<span class="n">Transformer</span><span class="w"> </span><span class="n">Decoder更新</span>
+<span class="w">    </span><span class="err">↓</span>
+<span class="mf">3</span><span class="n">D</span><span class="w"> </span><span class="n">Box</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">,</span><span class="n">z</span><span class="p">,</span><span class="n">l</span><span class="p">,</span><span class="n">w</span><span class="p">,</span><span class="n">h</span><span class="p">,</span><span class="n">θ</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>性能基准</strong> (nuScenes val set)：</p>
+<ul>
+<li>DETR3D: 34.6% mAP, 41.2% NDS</li>
+<li>BEVDet: 31.2% mAP, 39.6% NDS</li>
+<li>推理速度: ~15 FPS on V100</li>
+</ul>
+<h3 id="423">4.2.3 多视图融合策略</h3>
+<p><strong>早期融合 vs 后期融合</strong>：</p>
+<ol>
+<li>
+<p><strong>图像级融合</strong> (早期)：
+   - 将多视图图像拼接或编码后融合
+   - 优点：共享特征提取，参数效率高
+   - 缺点：难以处理视角差异</p>
+</li>
+<li>
+<p><strong>特征级融合</strong> (中期)：
+   - 在BEV空间或3D空间融合特征
+   - 优点：几何一致性好
+   - 缺点：需要精确标定</p>
+</li>
+<li>
+<p><strong>决策级融合</strong> (后期)：
+   - 各视图独立检测后融合结果
+   - 优点：模块化，易于调试
+   - 缺点：无法利用互补信息</p>
+</li>
+</ol>
+<p><strong>Rule of thumb</strong>：</p>
+<ul>
+<li>6个及以下相机：特征级融合最优</li>
+<li>8个以上相机：考虑分组处理+决策级融合</li>
+<li>实时性要求高：图像级融合+轻量backbone</li>
+</ul>
+<h2 id="43-bev">4.3 BEV感知网络</h2>
+<h3 id="431-bevformer">4.3.1 BEVFormer架构详解</h3>
+<p>BEVFormer通过空间和时序transformer实现多视图到BEV的特征转换，是目前最成功的BEV感知架构之一。</p>
+<div class="codehilite"><pre><span></span><code><span class="nx">多视图图像</span>
+<span class="w">    </span><span class="err">↓</span>
+<span class="nx">Backbone</span><span class="w"> </span><span class="p">(</span><span class="nx">ResNet</span><span class="o">/</span><span class="nx">Swin</span><span class="p">)</span>
+<span class="w">    </span><span class="err">↓</span>
+<span class="nx">多尺度特征</span><span class="w"> </span><span class="p">{</span><span class="mi">1</span><span class="o">/</span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="o">/</span><span class="mi">16</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="o">/</span><span class="mi">32</span><span class="p">}</span>
+<span class="w">    </span><span class="err">↓</span>
+<span class="nx">BEV</span><span class="w"> </span><span class="nx">Queries</span><span class="w"> </span><span class="p">(</span><span class="nx">H</span><span class="err">×</span><span class="nx">W网格</span><span class="p">)</span>
+<span class="w">    </span><span class="err">↓</span>
+<span class="nx">空间Cross</span><span class="o">-</span><span class="nx">Attention</span><span class="w"> </span><span class="p">(</span><span class="nx">BEV</span><span class="err">→</span><span class="mi">2</span><span class="nx">D</span><span class="p">)</span>
+<span class="w">    </span><span class="err">↓</span>
+<span class="nx">时序Self</span><span class="o">-</span><span class="nx">Attention</span><span class="w"> </span><span class="p">(</span><span class="nx">BEV_t</span><span class="err">→</span><span class="nx">BEV_</span><span class="p">{</span><span class="nx">t</span><span class="o">-</span><span class="mi">1</span><span class="p">})</span>
+<span class="w">    </span><span class="err">↓</span>
+<span class="nx">BEV特征图</span>
+<span class="w">    </span><span class="err">↓</span>
+<span class="nx">检测</span><span class="o">/</span><span class="nx">分割头</span>
+</code></pre></div>
+
+<p><strong>核心组件</strong>：</p>
+<ol>
+<li>
+<p><strong>Spatial Cross-Attention</strong>：
+   - 每个BEV位置查询对应3D空间的柱体
+   - 柱体采样点投影到各相机视图
+   - Deformable attention聚合多视图特征</p>
+</li>
+<li>
+<p><strong>Temporal Self-Attention</strong>：
+   - 对齐历史BEV特征(通过ego-motion)
+   - 建模动态物体的运动
+   - 提升遮挡物体的检测</p>
+</li>
+</ol>
+<p><strong>关键超参数设置</strong>：</p>
+<ul>
+<li>BEV分辨率: 200×200 (覆盖100m×100m)</li>
+<li>BEV网格大小: 0.5m</li>
+<li>历史帧数: 4帧</li>
+<li>垂直柱体采样: 4个高度</li>
+</ul>
+<h3 id="432-bevdet">4.3.2 BEVDet系列演进</h3>
+<p>BEVDet通过显式的深度估计实现2D到BEV的转换，计算效率更高。</p>
+<p><strong>BEVDet演进路线</strong>：</p>
+<div class="codehilite"><pre><span></span><code>BEVDet (2021)
+├── 显式深度估计
+├── LSS视图转换
+└── 22.4% mAP
+
+BEVDet4D (2022)
+├── 时序融合
+├── 速度估计
+└── 31.2% mAP
+
+BEVDepth (2022)
+├── 深度监督
+├── 相机参数编码
+└── 35.1% mAP
+
+BEVStereo (2023)
+├── 立体匹配
+├── 多帧深度
+└── 37.8% mAP
+</code></pre></div>
+
+<p><strong>深度估计策略对比</strong>：</p>
+<ul>
+<li>隐式深度(BEVFormer): 精度高但计算量大</li>
+<li>显式深度(BEVDet): 速度快但需要深度监督</li>
+<li>Rule of thumb: 有LiDAR数据用显式，纯视觉用隐式</li>
+</ul>
+<h3 id="433">4.3.3 时序融合机制</h3>
+<p>时序信息对于速度估计、遮挡处理和地图构建至关重要。</p>
+<p><strong>三种时序融合策略</strong>：</p>
+<ol>
+<li><strong>特征级对齐融合</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 伪代码</span>
+<span class="n">bev_t</span> <span class="o">=</span> <span class="n">current_bev_features</span>
+<span class="n">bev_prev</span> <span class="o">=</span> <span class="n">warp</span><span class="p">(</span><span class="n">prev_bev_features</span><span class="p">,</span> <span class="n">ego_motion</span><span class="p">)</span>
+<span class="n">fused_bev</span> <span class="o">=</span> <span class="n">concat</span><span class="p">([</span><span class="n">bev_t</span><span class="p">,</span> <span class="n">bev_prev</span><span class="p">])</span>
+</code></pre></div>
+
+<ol start="2">
+<li><strong>递归特征更新</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 类似RNN的更新</span>
+<span class="n">hidden_state</span> <span class="o">=</span> <span class="n">GRU</span><span class="p">(</span><span class="n">current_features</span><span class="p">,</span> <span class="n">prev_hidden_state</span><span class="p">)</span>
+</code></pre></div>
+
+<ol start="3">
+<li><strong>注意力机制融合</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Transformer风格</span>
+<span class="n">temporal_features</span> <span class="o">=</span> <span class="n">self_attention</span><span class="p">([</span><span class="n">bev_t</span><span class="p">,</span> <span class="n">bev_t</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">...</span><span class="p">,</span> <span class="n">bev_t</span><span class="o">-</span><span class="n">n</span><span class="p">])</span>
+</code></pre></div>
+
+<p><strong>性能提升</strong> (基于BEVFormer):</p>
+<ul>
+<li>单帧: 25.2% mAP</li>
+<li>+4帧历史: 31.6% mAP (+6.4%)</li>
+<li>+8帧历史: 32.9% mAP (+7.7%)</li>
+<li>收益递减规律: 4帧后提升有限</li>
+</ul>
+<h2 id="44-occupancy-network">4.4 Occupancy Network与体素表示</h2>
+<h3 id="441-2d3d">4.4.1 从2D检测到3D占用</h3>
+<p>占用网格(Occupancy Grid)提供了更细粒度的3D场景理解，是通向端到端驾驶的重要中间表示。</p>
+<p><strong>表示方法演进</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="mf">2</span><span class="n">D</span><span class="w"> </span><span class="n">Bounding</span><span class="w"> </span><span class="n">Box</span>
+<span class="w">    </span><span class="err">↓</span><span class="w"> </span><span class="p">(</span><span class="n">增加高度</span><span class="p">)</span>
+<span class="mf">3</span><span class="n">D</span><span class="w"> </span><span class="n">Bounding</span><span class="w"> </span><span class="n">Box</span>
+<span class="w">    </span><span class="err">↓</span><span class="w"> </span><span class="p">(</span><span class="n">细粒度化</span><span class="p">)</span>
+<span class="n">Occupancy</span><span class="w"> </span><span class="n">Voxels</span>
+<span class="w">    </span><span class="err">↓</span><span class="w"> </span><span class="p">(</span><span class="n">连续化</span><span class="p">)</span>
+<span class="n">Neural</span><span class="w"> </span><span class="n">Radiance</span><span class="w"> </span><span class="n">Fields</span>
+</code></pre></div>
+
+<p><strong>Occupancy Network架构</strong>：</p>
+<ol>
+<li><strong>输入</strong>: 多视图图像/点云</li>
+<li><strong>3D特征体</strong>: 通过投影或卷积构建</li>
+<li><strong>占用预测</strong>: 每个体素的语义类别</li>
+<li><strong>输出分辨率</strong>: 典型0.2m×0.2m×0.2m</li>
+</ol>
+<p><strong>Tesla Occupancy Network</strong> (2022):</p>
+<ul>
+<li>输入: 8个相机</li>
+<li>输出: 200m×200m×20m空间</li>
+<li>分辨率: 0.3m</li>
+<li>类别: 16类语义</li>
+<li>推理: 10ms on FSD chip</li>
+</ul>
+<h3 id="442-nerf">4.4.2 神经辐射场(NeRF)在自动驾驶中的应用</h3>
+<p>NeRF提供连续的3D表示，可以实现任意视角渲染和更精确的几何重建。</p>
+<p><strong>自动驾驶NeRF变体</strong>：</p>
+<ol>
+<li>
+<p><strong>Block-NeRF</strong>: 城市级场景重建
+   - 分块处理大场景
+   - 动态物体分离
+   - 光照条件建模</p>
+</li>
+<li>
+<p><strong>Neural Scene Graphs</strong>: 动静分离表示
+   - 静态背景NeRF
+   - 动态物体独立建模
+   - 场景图结构组织</p>
+</li>
+<li>
+<p><strong>StreetSurf</strong>: 道路表面重建
+   - 专注路面几何
+   - 实时渲染优化
+   - 用于仿真验证</p>
+</li>
+</ol>
+<p><strong>挑战与机遇</strong>：</p>
+<ul>
+<li>✗ 训练时间长(小时级)</li>
+<li>✗ 难以处理动态场景</li>
+<li>✓ 高质量仿真数据生成</li>
+<li>✓ 稀疏视图重建能力强</li>
+</ul>
+<h3 id="443">4.4.3 实时性优化技术</h3>
+<p><strong>体素表示的计算瓶颈</strong>：</p>
+<ul>
+<li>内存占用: 200×200×20×16类 = 12.8M参数</li>
+<li>3D卷积计算量大</li>
+<li>稀疏性利用不充分</li>
+</ul>
+<p><strong>优化策略</strong>：</p>
+<ol>
+<li>
+<p><strong>稀疏卷积</strong>：
+   - 只处理非空体素
+   - 加速比: 5-10倍
+   - 框架: SpConv, MinkowskiEngine</p>
+</li>
+<li>
+<p><strong>多分辨率表示</strong>：
+   - 近处高分辨率，远处低分辨率
+   - 自适应细分(Octree)
+   - 节省70%计算量</p>
+</li>
+<li>
+<p><strong>量化与剪枝</strong>：
+   - INT8量化: 4倍加速，精度损失&lt;1%
+   - 结构化剪枝: 移除30%通道
+   - 知识蒸馏: 保持95%性能</p>
+</li>
+</ol>
+<p><strong>部署基准</strong> (on NVIDIA Orin):</p>
+<ul>
+<li>全精度: 45ms</li>
+<li>INT8量化: 12ms</li>
+<li>+稀疏优化: 8ms</li>
+<li>目标: &lt;10ms for 10Hz</li>
+</ul>
+<h2 id="45">4.5 自监督学习与预训练策略</h2>
+<h3 id="451-clipdino">4.5.1 CLIP/DINO在自动驾驶中的迁移</h3>
+<p>大规模预训练模型为自动驾驶感知提供了强大的特征表示能力，减少了标注数据需求。</p>
+<p><strong>CLIP (Contrastive Language-Image Pre-training) 应用</strong>：</p>
+<ol>
+<li>
+<p><strong>开放词汇检测</strong>：
+   - 检测训练时未见过的物体类别
+   - 例如："construction cone" → "橙色锥形障碍物"
+   - Zero-shot性能: 65% mAP on novel classes</p>
+</li>
+<li>
+<p><strong>场景理解与描述</strong>：
+   - 自然语言描述驾驶场景
+   - 用于异常检测和边缘案例识别
+   - 典型prompt: "a safe driving scene with..."</p>
+</li>
+<li>
+<p><strong>多模态对齐</strong>：</p>
+</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>图像特征 → CLIP Image Encoder → 512维
+文本描述 → CLIP Text Encoder → 512维
+         ↓
+    余弦相似度匹配
+</code></pre></div>
+
+<p><strong>DINO (Self-Distillation with No Labels) 特性</strong>：</p>
+<ol>
+<li>
+<p><strong>无监督特征学习</strong>：
+   - Teacher-Student自蒸馏框架
+   - 不需要标注数据
+   - 涌现的物体分割能力</p>
+</li>
+<li>
+<p><strong>迁移到3D检测</strong>：
+   - DINO特征作为2D backbone
+   - Fine-tuning仅需50%标注数据
+   - 性能达到全监督的95%</p>
+</li>
+</ol>
+<p><strong>实践建议</strong>：</p>
+<ul>
+<li>Rule of thumb: 先用预训练模型初始化，节省60%训练时间</li>
+<li>数据少于10k: 冻结backbone，只训练检测头</li>
+<li>数据10k-100k: 逐层解冻fine-tuning</li>
+<li>数据&gt;100k: 全模型训练</li>
+</ul>
+<h3 id="452-mae">4.5.2 掩码自编码器(MAE)的应用</h3>
+<p>MAE通过重建被遮挡的图像块学习强大的视觉表示，特别适合自动驾驶的遮挡场景。</p>
+<p><strong>MAE训练策略</strong>：</p>
+<div class="codehilite"><pre><span></span><code>原始图像
+    ↓
+随机掩码75%的patches
+    ↓
+Encoder处理可见patches
+    ↓
+Decoder重建完整图像
+    ↓
+MSE损失
+</code></pre></div>
+
+<p><strong>自动驾驶适配</strong>：</p>
+<ol>
+<li>
+<p><strong>多视图MAE</strong>：
+   - 跨视图掩码: 一个视图的patch预测另一视图
+   - 学习多视图几何关系
+   - 提升10%的3D检测性能</p>
+</li>
+<li>
+<p><strong>时序MAE</strong>：
+   - 掩码未来帧，从历史预测
+   - 学习运动模式
+   - 用于轨迹预测预训练</p>
+</li>
+<li>
+<p><strong>语义感知MAE</strong>：
+   - 根据语义重要性调整掩码概率
+   - 道路区域掩码概率低
+   - 天空区域掩码概率高</p>
+</li>
+</ol>
+<p><strong>预训练收益</strong>：</p>
+<ul>
+<li>ImageNet MAE → nuScenes: +8.2% mAP</li>
+<li>nuScenes自监督MAE: +12.1% mAP</li>
+<li>训练数据需求减少60%</li>
+</ul>
+<h3 id="453">4.5.3 域适应与小样本学习</h3>
+<p>自动驾驶面临地域、天气、传感器差异等域偏移问题。</p>
+<p><strong>域适应技术</strong>：</p>
+<ol>
+<li><strong>对抗训练</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>源域特征 → 域判别器 → 域标签
+目标域特征 ↗
+    ↓
+梯度反转层(GRL)
+    ↓
+特征对齐
+</code></pre></div>
+
+<ol start="2">
+<li>
+<p><strong>伪标签自训练</strong>：
+   - 在目标域生成伪标签
+   - 高置信度样本加入训练
+   - 迭代优化
+   - Rule of thumb: 置信度阈值&gt;0.9</p>
+</li>
+<li>
+<p><strong>测试时适应(TTA)</strong>：
+   - 推理时在线更新BN统计量
+   - 熵最小化微调
+   - 适应新环境只需几秒</p>
+</li>
+</ol>
+<p><strong>小样本学习策略</strong>：</p>
+<ol>
+<li>
+<p><strong>原型网络</strong>：
+   - 每类计算原型(特征均值)
+   - 最近邻分类
+   - 5-shot性能达到全监督的80%</p>
+</li>
+<li>
+<p><strong>元学习(MAML)</strong>：
+   - 学习快速适应的初始化
+   - 10个样本即可适应新任务
+   - 适合新城市部署</p>
+</li>
+</ol>
+<p><strong>实际案例</strong>：</p>
+<ul>
+<li>Waymo(美国) → 中国城市: 直接迁移mAP 45%</li>
+<li>+域适应: mAP 68%</li>
+<li>+100个标注样本: mAP 75%</li>
+<li>全监督(10k样本): mAP 82%</li>
+</ul>
+<h2 id="46">4.6 本章小结</h2>
+<p>深度学习，特别是Transformer架构，已成为自动驾驶感知的核心技术。本章的关键要点：</p>
+<p><strong>技术演进脉络</strong>：</p>
+<ol>
+<li>CNN → Vision Transformer: 全局建模能力提升</li>
+<li>2D检测 → 3D检测 → BEV统一表示: 空间理解深化</li>
+<li>监督学习 → 自监督预训练: 数据效率提升</li>
+<li>单帧 → 时序融合: 动态理解增强</li>
+</ol>
+<p><strong>核心公式与概念</strong>：</p>
+<ol>
+<li>
+<p><strong>自注意力机制</strong>：
+   $$Attention(Q,K,V) = softmax(\frac{QK^T}{\sqrt{d_k}})V$$</p>
+</li>
+<li>
+<p><strong>BEV投影</strong>：
+$$p_{2d} = K \cdot [R|t] \cdot p_{3d}$$</p>
+</li>
+<li>
+<p><strong>二分图匹配损失</strong>：
+$$L_{match} = \sum_{i} [-\log p_{\sigma(i)}(c_i) + L_{box}(b_i, b_{\sigma(i)})]$$</p>
+</li>
+<li>
+<p><strong>域适应对抗损失</strong>：
+$$L = L_{task} - \lambda L_{domain}$$</p>
+</li>
+</ol>
+<p><strong>性能基准总结</strong> (nuScenes test):</p>
+<ul>
+<li>最佳纯视觉: BEVFormer-Large 42.5% mAP</li>
+<li>最佳融合: TransFusion 72.3% mAP</li>
+<li>实时系统: StreamPETR 38.2% mAP @ 30 FPS</li>
+</ul>
+<p><strong>未来发展方向</strong>：</p>
+<ol>
+<li>更大规模预训练(10B+ parameters)</li>
+<li>神经架构搜索(NAS)自动设计</li>
+<li>端到端可微分pipeline</li>
+<li>持续学习与在线适应</li>
+</ol>
+<h2 id="47">4.7 练习题</h2>
+<h3 id="_1">基础题</h3>
+<p><strong>练习4.1</strong>: Vision Transformer的计算复杂度分析
+给定输入图像224×224，patch大小16×16，计算：
+a) Token序列长度
+b) 标准自注意力的FLOPs
+c) 如果使用4×4的窗口注意力，FLOPs减少多少？</p>
+<details>
+<summary>提示</summary>
+<p>考虑序列长度N = (224/16)^2，自注意力复杂度O(N^2)</p>
+</details>
+<details>
+<summary>答案</summary>
+<p>a) Token序列长度 = (224/16)^2 = 14^2 = 196</p>
+<p>b) 标准自注意力FLOPs ≈ 2N^2d = 2×196^2×768 ≈ 59M</p>
+<p>c) 窗口注意力将图像分成(14/4)^2个窗口，每个窗口16个tokens
+   FLOPs ≈ (14/4)^2 × 2×16^2×768 ≈ 3.8M
+   减少约94%</p>
+</details>
+<p><strong>练习4.2</strong>: BEV投影几何
+相机内参K，高度h=1.5m，俯仰角θ=10°。一个地面点在BEV中位于(x_bev=10m, y_bev=5m)，计算其图像坐标。</p>
+<details>
+<summary>提示</summary>
+<p>先转换到相机坐标系，考虑俯仰角影响，再投影到图像</p>
+</details>
+<details>
+<summary>答案</summary>
+<ol>
+<li>
+<p>BEV到相机坐标系:
+   - x_cam = y_bev = 5m
+   - y_cam = h = 1.5m<br />
+   - z_cam = x_bev/cos(θ) = 10/cos(10°) ≈ 10.15m</p>
+</li>
+<li>
+<p>投影到图像(假设fx=fy=1000, cx=cy=500):
+   - u = fx × x_cam/z_cam + cx = 1000×5/10.15 + 500 ≈ 993
+   - v = fy × y_cam/z_cam + cy = 1000×1.5/10.15 + 500 ≈ 648</p>
+</li>
+</ol>
+</details>
+<p><strong>练习4.3</strong>: DETR匹配策略
+5个预测框，3个真值框，匹配成本矩阵如下，使用匈牙利算法找出最优匹配：</p>
+<div class="codehilite"><pre><span></span><code>     GT1  GT2  GT3
+P1   0.3  0.8  0.5
+P2   0.2  0.4  0.9
+P3   0.7  0.3  0.2
+P4   0.5  0.6  0.4
+P5   0.9  0.2  0.6
+</code></pre></div>
+
+<details>
+<summary>提示</summary>
+<p>找出使总成本最小的一对一匹配，未匹配的预测视为背景</p>
+</details>
+<details>
+<summary>答案</summary>
+<p>最优匹配:</p>
+<ul>
+<li>P1 → GT1 (0.3)</li>
+<li>P3 → GT3 (0.2)  </li>
+<li>P5 → GT2 (0.2)</li>
+<li>P2, P4 → 背景</li>
+</ul>
+<p>总成本: 0.3 + 0.2 + 0.2 = 0.7</p>
+</details>
+<h3 id="_2">挑战题</h3>
+<p><strong>练习4.4</strong>: 多帧BEV特征对齐
+设计一个算法，将t-1时刻的BEV特征对齐到t时刻。已知车辆运动(Δx, Δy, Δθ)，BEV分辨率0.5m/pixel。</p>
+<details>
+<summary>提示</summary>
+<p>考虑平移和旋转变换，使用双线性插值处理非整数偏移</p>
+</details>
+<details>
+<summary>答案</summary>
+<p>算法步骤:</p>
+<ol>
+<li>
+<p>计算像素级偏移:
+   - dx_pixel = Δx / 0.5
+   - dy_pixel = Δy / 0.5</p>
+</li>
+<li>
+<p>构建变换矩阵:</p>
+</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>M = [cos(Δθ)  -sin(Δθ)  dx_pixel]
+    [sin(Δθ)   cos(Δθ)  dy_pixel]
+</code></pre></div>
+
+<ol start="3">
+<li>
+<p>对每个目标位置(i,j):
+   - 逆变换找源位置: [i',j'] = M^(-1) × [i,j,1]
+   - 双线性插值获取特征值</p>
+</li>
+<li>
+<p>边界处理:
+   - padding='zero'用于视野外区域
+   - 或使用历史多帧信息填充</p>
+</li>
+</ol>
+<p>时间复杂度: O(HW)，其中H,W为BEV尺寸</p>
+</details>
+<p><strong>练习4.5</strong>: 自监督预训练策略设计
+你有100万帧未标注的驾驶数据，设计一个多任务自监督预训练方案，要求结合至少3种自监督方法。</p>
+<details>
+<summary>提示</summary>
+<p>考虑图像重建、时序预测、多视图一致性等任务</p>
+</details>
+<details>
+<summary>答案</summary>
+<p>多任务自监督方案:</p>
+<ol>
+<li>
+<p><strong>MAE重建任务</strong> (权重0.3):
+   - 随机掩码70% patches
+   - 重建RGB值
+   - 学习局部特征</p>
+</li>
+<li>
+<p><strong>时序预测任务</strong> (权重0.3):
+   - 输入: t-3, t-2, t-1帧
+   - 预测: t帧的特征
+   - 学习运动模式</p>
+</li>
+<li>
+<p><strong>多视图对比学习</strong> (权重0.2):
+   - 正样本: 同时刻不同视角
+   - 负样本: 不同时刻/场景
+   - 学习视角不变性</p>
+</li>
+<li>
+<p><strong>深度估计任务</strong> (权重0.2):
+   - 利用运动视差
+   - 光度一致性损失
+   - 学习3D结构</p>
+</li>
+</ol>
+<p>训练策略:</p>
+<ul>
+<li>前50k步: 只训练MAE</li>
+<li>50k-150k: 加入时序预测</li>
+<li>150k+: 全部任务联合训练</li>
+<li>动态权重调整避免任务冲突</li>
+</ul>
+</details>
+<p><strong>练习4.6</strong>: BEV感知的内存优化
+BEVFormer需要存储多帧BEV特征(200×200×256×4帧)，设计一个压缩方案将内存降低75%，同时性能损失&lt;2%。</p>
+<details>
+<summary>提示</summary>
+<p>考虑量化、稀疏表示、关键帧策略等</p>
+</details>
+<details>
+<summary>答案</summary>
+<p>压缩方案设计:</p>
+<ol>
+<li>
+<p><strong>混合精度量化</strong> (节省50%):
+   - 当前帧: FP16
+   - 历史帧: INT8
+   - 关键特征: FP32</p>
+</li>
+<li>
+<p><strong>稀疏编码</strong> (节省额外40%):
+   - 静态区域只存储索引
+   - 动态区域完整存储
+   - 使用octree结构</p>
+</li>
+<li>
+<p><strong>关键帧策略</strong> (节省额外20%):
+   - 每3帧设一个关键帧(完整存储)
+   - 非关键帧存储残差
+   - 运动补偿插值</p>
+</li>
+<li>
+<p><strong>特征压缩</strong>:
+   - PCA降维: 256→64维
+   - 可学习的编解码器
+   - 通道剪枝</p>
+</li>
+</ol>
+<p>实现细节:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 伪代码</span>
+<span class="k">if</span> <span class="n">frame_id</span> <span class="o">%</span> <span class="mi">3</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>  <span class="c1"># 关键帧</span>
+    <span class="n">store_full</span> <span class="o">=</span> <span class="n">quantize_fp16</span><span class="p">(</span><span class="n">features</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>  <span class="c1"># 非关键帧</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">features</span> <span class="o">-</span> <span class="n">motion_compensate</span><span class="p">(</span><span class="n">prev_features</span><span class="p">)</span>
+    <span class="n">store_sparse</span> <span class="o">=</span> <span class="n">sparse_encode</span><span class="p">(</span><span class="n">quantize_int8</span><span class="p">(</span><span class="n">residual</span><span class="p">))</span>
+</code></pre></div>
+
+<p>预期结果:</p>
+<ul>
+<li>内存: 40.96MB → 10.24MB (75%减少)</li>
+<li>mAP损失: &lt;1.5%</li>
+<li>速度提升: 20%(内存带宽降低)</li>
+</ul>
+</details>
+<p><strong>练习4.7</strong>: 端到端优化的梯度流分析
+分析从BEV特征到最终控制指令的梯度流，识别可能的梯度消失/爆炸位置，提出解决方案。</p>
+<details>
+<summary>提示</summary>
+<p>考虑网络深度、激活函数、归一化层的影响</p>
+</details>
+<details>
+<summary>答案</summary>
+<p>梯度流分析:</p>
+<p><strong>潜在问题点</strong>:</p>
+<ol>
+<li>
+<p><strong>深度网络</strong> (&gt;100层):
+   - 问题: 梯度消失
+   - 解决: 残差连接, Dense connections</p>
+</li>
+<li>
+<p><strong>ReLU激活</strong>:
+   - 问题: Dead ReLU导致梯度为0
+   - 解决: LeakyReLU, GELU</p>
+</li>
+<li>
+<p><strong>时序展开</strong>:
+   - 问题: 长序列的梯度爆炸/消失
+   - 解决: 梯度裁剪, LSTM/GRU门控</p>
+</li>
+<li>
+<p><strong>多任务损失</strong>:
+   - 问题: 梯度冲突
+   - 解决: GradNorm, 动态权重</p>
+</li>
+</ol>
+<p><strong>解决方案</strong>:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 1. 梯度监控</span>
+<span class="k">def</span> <span class="nf">gradient_hook</span><span class="p">(</span><span class="n">module</span><span class="p">,</span> <span class="n">grad_input</span><span class="p">,</span> <span class="n">grad_output</span><span class="p">):</span>
+    <span class="n">grad_norm</span> <span class="o">=</span> <span class="n">grad_output</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">norm</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">grad_norm</span> <span class="o">&lt;</span> <span class="mf">1e-6</span><span class="p">:</span>
+        <span class="n">log_warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Gradient vanishing in </span><span class="si">{</span><span class="n">module</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">grad_norm</span> <span class="o">&gt;</span> <span class="mi">100</span><span class="p">:</span>
+        <span class="n">log_warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Gradient exploding in </span><span class="si">{</span><span class="n">module</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># 2. 自适应梯度裁剪</span>
+<span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">clip_grad_norm_</span><span class="p">(</span><span class="n">parameters</span><span class="p">,</span> <span class="n">max_norm</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+
+<span class="c1"># 3. 梯度累积策略</span>
+<span class="k">if</span> <span class="n">step</span> <span class="o">%</span> <span class="n">accumulation_steps</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="n">optimizer</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+    <span class="n">optimizer</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">()</span>
+
+<span class="c1"># 4. 学习率调度</span>
+<span class="n">scheduler</span> <span class="o">=</span> <span class="n">CosineAnnealingWarmRestarts</span><span class="p">(</span><span class="n">optimizer</span><span class="p">,</span> <span class="n">T_0</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+</code></pre></div>
+
+<p>监控指标:</p>
+<ul>
+<li>各层梯度范数: 理想范围[0.01, 10]</li>
+<li>梯度信噪比: &gt;0.1</li>
+<li>参数更新比率: 0.001-0.1</li>
+</ul>
+</details>
+<h2 id="48">4.8 常见陷阱与错误</h2>
+<h3 id="_3">数据相关陷阱</h3>
+<ol>
+<li>
+<p><strong>数据泄露</strong>
+- ❌ 错误: 验证集包含训练集的连续帧
+- ✅ 正确: 按场景/时间段划分，确保独立性
+- 检测方法: 可视化验证集预测，异常高的性能往往意味着泄露</p>
+</li>
+<li>
+<p><strong>标注噪声处理</strong>
+- ❌ 错误: 直接使用所有标注训练
+- ✅ 正确: 设置噪声鲁棒的损失函数
+- Rule of thumb: 假设5-10%标注有误差</p>
+</li>
+</ol>
+<h3 id="_4">模型设计陷阱</h3>
+<ol start="3">
+<li>
+<p><strong>感受野不足</strong>
+- ❌ 错误: 小目标检测用大kernel/stride
+- ✅ 正确: 多尺度特征金字塔FPN
+- 诊断: 统计漏检目标的尺寸分布</p>
+</li>
+<li>
+<p><strong>过拟合预训练数据集</strong>
+- ❌ 错误: 直接使用ImageNet预训练
+- ✅ 正确: 驾驶场景数据继续预训练
+- 性能差异: 通用预训练vs领域预训练可差10%</p>
+</li>
+</ol>
+<h3 id="_5">训练技巧陷阱</h3>
+<ol start="5">
+<li>
+<p><strong>学习率设置</strong>
+- ❌ 错误: 全局统一学习率
+- ✅ 正确: Backbone小学习率(1e-4)，Head大学习率(1e-3)
+- 经验: Pretrained层学习率×0.1</p>
+</li>
+<li>
+<p><strong>数据增强过度</strong>
+- ❌ 错误: 随机裁剪破坏物体
+- ✅ 正确: 保持物体完整性的增强
+- 安全增强: 亮度、对比度、轻微旋转</p>
+</li>
+</ol>
+<h3 id="_6">部署相关陷阱</h3>
+<ol start="7">
+<li>
+<p><strong>批处理依赖</strong>
+- ❌ 错误: BatchNorm在推理时batch_size=1
+- ✅ 正确: 改用GroupNorm或LayerNorm
+- 性能退化: BN可导致10%性能下降</p>
+</li>
+<li>
+<p><strong>精度量化损失</strong>
+- ❌ 错误: 直接INT8量化所有层
+- ✅ 正确: 敏感层保持FP16，QAT训练
+- 关键层: 第一层和最后一层通常最敏感</p>
+</li>
+</ol>
+<h3 id="_7">调试技巧</h3>
+<p><strong>快速诊断检查表</strong>:</p>
+<ol>
+<li>□ 可视化第一层卷积核(应该有边缘检测器)</li>
+<li>□ 检查损失曲线(应该平滑下降)</li>
+<li>□ 统计预测框尺寸分布(应该合理)</li>
+<li>□ 检查GPU利用率(&gt;80%为正常)</li>
+<li>□ 验证数据加载速度(不应成为瓶颈)</li>
+</ol>
+<p><strong>常见错误信息解析</strong>:</p>
+<ul>
+<li>"CUDA out of memory": 减小batch size或图像分辨率</li>
+<li>"Loss is NaN": 检查学习率、梯度裁剪、数据是否正常</li>
+<li>"mAP=0": 检查类别映射、NMS阈值、坐标变换</li>
+</ul>
+<hr />
+<p>通过本章的学习，你应该掌握了深度学习在自动驾驶感知中的核心技术，理解了从CNN到Transformer的演进，以及从2D到3D/BEV的表示学习。下一章我们将探讨如何利用这些感知结果进行预测和路径规划。</p>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter3.html" class="nav-link prev">← 第3章：自动驾驶感知系统</a><a href="chapter5.html" class="nav-link next">第5章：预测与路径规划 →</a></nav>
+        </main>
+    </div>
+</body>
+</html>
